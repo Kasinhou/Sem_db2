@@ -5,10 +5,10 @@ from ui.reusable_ui_elements import setup_table
 
 # CALL_RECORD - telefonicky hovor, hlavna faktova tabulka
 class Call_record_menu:
-    def __init__(self, root, call_report_module, operator_module):
+    def __init__(self, root, call_record_module, operator_module):
         self.root = root
 
-        self.call_report_module = call_report_module
+        self.call_record_module = call_record_module
         # bez vybraneho operatora sa zobrazia vsetky hovory
         operator_module.selected = None
 
@@ -32,7 +32,7 @@ class Call_record_menu:
             top_buttons,
             text="Add Call Record",
             command=lambda: (
-                self.call_report_module.add(),
+                self.call_record_module.add(),
                 self.load_data()
             )
         ).pack(side="left", padx=(0, 10))
@@ -45,7 +45,7 @@ class Call_record_menu:
 
         self.action_buttons = []
         # Table
-        self.tree = setup_table(self.root, self.call_report_module.des)
+        self.tree = setup_table(self.root, self.call_record_module.des)
         self.load_data()
         self.tree.bind(
             "<<TreeviewSelect>>",
@@ -78,10 +78,10 @@ class Call_record_menu:
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
 
-        for row in self.call_report_module.load():
+        for row in self.call_record_module.load():
             self.tree.insert("", "end", iid=row[0], values=row)
 
-        self.call_report_module.selected = None
+        self.call_record_module.selected = None
         for button in self.action_buttons:
             button.config(state="disabled")
 
@@ -89,17 +89,17 @@ class Call_record_menu:
         selected = self.tree.selection()
 
         if selected:
-            self.call_report_module.selected = int(selected[0])
+            self.call_record_module.selected = int(selected[0])
             for button in self.action_buttons:
                 button.config(state="normal")
         else:
-            self.call_report_module.selected = None
+            self.call_record_module.selected = None
             for button in self.action_buttons:
                 button.config(state="disabled")
 
     def edit_data(self):
-        self.call_report_module.edit(self.tree)
+        self.call_record_module.edit(self.tree)
 
     def delete_data(self):
-        self.call_report_module.delete()
+        self.call_record_module.delete()
         self.load_data()
