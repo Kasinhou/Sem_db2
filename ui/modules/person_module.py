@@ -9,7 +9,7 @@ class Person_modul(Module):
 
     def __init__(self, root):
         super().__init__(root)
-        self.des = ["personal_id_number", "first_name", "last_name"]
+        self.des = ["person_id", "personal_id_number", "first_name", "last_name"]
 
     def add(self):
         person = open_form(self.root,"Add Personal Info", [
@@ -32,20 +32,22 @@ class Person_modul(Module):
         vals = tree.item(self.selected, "values")
 
         person = open_form(self.root,"Edit Personal Info", [
-            ("original_personal_id_number", "Personal identification number (read-only ID)", str),
+            ("person_id", "Person ID (read-only ID)", int),
+            ("personal_id_number", "Personal identification number", str),
             ("first_name", "First name", str),
             ("last_name", "Last name", str)
         ], {
-            "original_personal_id_number": vals[0],
-            "first_name": vals[1],
-            "last_name": vals[2]
+            "person_id": vals[0],
+            "personal_id_number": vals[1],
+            "first_name": vals[2],
+            "last_name": vals[3]
         })
         if(person is None):
             return
 
         try:
-            persons.update_person(self.selected, person[1], person[2])
-            tree.item(self.selected, values=(self.selected, person[1], person[2]))
+            persons.update_person(self.selected, person[1], person[2], person[3])
+            tree.item(self.selected, values=(self.selected, person[1], person[2], person[3]))
         except Exception as exc:
             messagebox.showerror("Database error", str(exc))
 

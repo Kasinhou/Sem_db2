@@ -13,36 +13,36 @@ def list_operators():
             finally:
                 ref.close()
 
-def add_operator(system_group_id, rod_cislo, username, role, active):
+def add_operator(person_id, system_group_id, username, role, active):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             cur.callproc("package_operator.add_operator",
-                         [system_group_id, rod_cislo, username, role, active])
+                         [person_id, system_group_id, username, role, active])
             conn.commit()
 
 
-def update_operator(operator_id, system_group_id, rod_cislo, username, role, active):
+def update_operator(person_id, system_group_id, username, role, active):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             cur.callproc("package_operator.update_operator",
-                         [operator_id, system_group_id, rod_cislo, username, role, active])
+                         [person_id, system_group_id, username, role, active])
             conn.commit()
 
 
-def delete_operator(operator_id):
+def delete_operator(person_id):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            cur.callproc("package_operator.delete_operator", [operator_id])
+            cur.callproc("package_operator.delete_operator", [person_id])
             conn.commit()
 
 
-def get_operator_xml(operator_id):
+def get_operator_xml(person_id):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             xml = cur.callfunc(
                 "package_operator.get_operator_xml",
                 oracledb.DB_TYPE_CLOB,
-                [operator_id],
+                [person_id],
             )
             if xml is None:
                 return None

@@ -2,15 +2,16 @@
 create or replace package package_operator as
     function  list_operators return sys_refcursor;
 
-    procedure add_operator(p_system_group_id number, p_rod_cislo char, p_username varchar2,
+    -- operator preberá person_id z personal_data (ISA)
+    procedure add_operator(p_person_id number, p_system_group_id number, p_username varchar2,
                            p_role varchar2, p_active char);
 
-    procedure update_operator(p_operator_id number, p_system_group_id number, p_rod_cislo char,
+    procedure update_operator(p_person_id number, p_system_group_id number,
                               p_username varchar2, p_role varchar2, p_active char);
 
-    procedure delete_operator(p_operator_id number);
+    procedure delete_operator(p_person_id number);
 
-    function  get_operator_xml(p_operator_id number) return clob;
+    function  get_operator_xml(p_person_id number) return clob;
 end package_operator;
 /
 
@@ -23,31 +24,33 @@ create or replace package body package_operator as
         v_cur sys_refcursor;
     begin
         open v_cur for
-        select operator_id, system_group_id, rod_cislo, username, role, active
-        from operator
-        order by operator_id;
+        select o.person_id, o.system_group_id, pd.rod_cislo, o.username, o.role, o.active
+        from operator o
+                 join personal_data pd on pd.person_id = o.person_id
+        order by o.person_id;
         return v_cur;
     end list_operators;
 
 
 --  procedure add_operator
-    procedure add_operator(p_system_group_id number, p_rod_cislo char, p_username varchar2,
+    procedure add_operator(p_person_id number, p_system_group_id number, p_username varchar2,
                            p_role varchar2, p_active char) is
     begin
-        insert into operator (system_group_id, rod_cislo, username, role, active)
-        values (p_system_group_id, p_rod_cislo, p_username, p_role, p_active);
+        insert into operator (person_id, system_group_id, username, role, active)
+        values (p_person_id, p_system_group_id, p_username, p_role, p_active);
     exception
-        -- username of operator is unique
+        -- person is already an operator (PK) or username is taken (UQ)
         when dup_val_on_index then
             package_errors.raise_app_error(
                     package_errors.c_err_duplicate_value,
-                    'Username ' || p_username || ' is already taken'
+                    'Person ' || p_person_id || ' is already an operator or username '
+                    || p_username || ' is already taken'
             );
         -- system group or person does not exist
         when package_errors.error_parent_missing then
             package_errors.raise_app_error(
                     package_errors.c_err_parent_missing,
-                    'System group ' || p_system_group_id || ' or person ' || p_rod_cislo || ' does not exist'
+                    'System group ' || p_system_group_id || ' or person ' || p_person_id || ' does not exist'
             );
         -- invalid role or active flag
         when package_errors.error_check_violated then
@@ -59,21 +62,20 @@ create or replace package body package_operator as
 
 
 --  procedure update_operator
-    procedure update_operator(p_operator_id number, p_system_group_id number, p_rod_cislo char,
+    procedure update_operator(p_person_id number, p_system_group_id number,
                               p_username varchar2, p_role varchar2, p_active char) is
     begin
         update operator
         set system_group_id = p_system_group_id,
-            rod_cislo = p_rod_cislo,
             username = p_username,
             role = p_role,
             active = p_active
-        where operator_id = p_operator_id;
+        where person_id = p_person_id;
 
         if sql%rowcount = 0 then
             package_errors.raise_app_error(
                     package_errors.c_err_not_found,
-                    'Operator ' || p_operator_id || ' does not exist'
+                    'Operator ' || p_person_id || ' does not exist'
             );
         end if;
 
@@ -84,11 +86,11 @@ create or replace package body package_operator as
                     package_errors.c_err_duplicate_value,
                     'Username ' || p_username || ' is already taken'
             );
-        -- system group or person does not exist
+        -- system group does not exist
         when package_errors.error_parent_missing then
             package_errors.raise_app_error(
                     package_errors.c_err_parent_missing,
-                    'System group ' || p_system_group_id || ' or person ' || p_rod_cislo || ' does not exist'
+                    'System group ' || p_system_group_id || ' does not exist'
             );
         -- invalid role or active flag
         when package_errors.error_check_violated then
@@ -100,15 +102,15 @@ create or replace package body package_operator as
 
 
 --  procedure delete_operator
-    procedure delete_operator(p_operator_id number) is
+    procedure delete_operator(p_person_id number) is
     begin
         delete from operator
-        where operator_id = p_operator_id;
+        where person_id = p_person_id;
 
         if sql%rowcount = 0 then
             package_errors.raise_app_error(
                     package_errors.c_err_not_found,
-                    'Operator ' || p_operator_id || ' does not exist'
+                    'Operator ' || p_person_id || ' does not exist'
             );
         end if;
     exception
@@ -116,19 +118,19 @@ create or replace package body package_operator as
         when package_errors.error_child_exists then
             package_errors.raise_app_error(
                     package_errors.c_err_child_exists,
-                    'Cannot delete operator ' || p_operator_id || ', it has related records'
+                    'Cannot delete operator ' || p_person_id || ', it has related records'
             );
     end delete_operator;
 
 
 -- function get_operator_xml
-    function get_operator_xml(p_operator_id number) return clob is
+    function get_operator_xml(p_person_id number) return clob is
         v_xml clob;
     begin
     select xmlserialize(document
         xmlroot(
                     xmlelement("operator",
-                        xmlattributes(o.operator_id as "operator_id"),
+                        xmlattributes(o.person_id as "person_id"),
                         --viacero stĺpcov vyrobí viacero samostatných child elementov naraz – každý s vlastným otváracím aj zatváracím tagom:
                         xmlforest(
                             o.username as "username",
@@ -188,11 +190,11 @@ create or replace package body package_operator as
                 as clob indent size = 2)
     into v_xml
     from operator o
-             join personal_data pd on pd.rod_cislo = o.rod_cislo
+             join personal_data pd on pd.person_id = o.person_id
              join system_group sg on sg.system_group_id = o.system_group_id
-             left join case_file cf on cf.created_by = o.operator_id
-    where o.operator_id = p_operator_id
-    group by o.operator_id, o.username, o.role, o.active,
+             left join case_file cf on cf.created_by = o.person_id
+    where o.person_id = p_person_id
+    group by o.person_id, o.username, o.role, o.active,
              pd.rod_cislo, pd.name, pd.surname,
              sg.system_group_id, sg.name, sg.region;
 

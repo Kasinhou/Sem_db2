@@ -73,7 +73,7 @@ class People_menu:
 
         self.action_buttons = []
         # Table
-        self.tree = setup_table(self.root, ["personal_id_number", "first_name", "last_name"])
+        self.tree = setup_table(self.root, self.person_module.des)
         self.load_data()
         self.tree.bind(
             "<<TreeviewSelect>>",
@@ -161,7 +161,7 @@ class People_menu:
             match self.current_view:
                 # Personal Info
                 case 0:
-                    self.person_module.selected = selected[0]
+                    self.person_module.selected = int(selected[0])
                     for i in range(6):
                         self.action_buttons[i].config(state="normal")
                     for i in (6, 7):

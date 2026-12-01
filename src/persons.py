@@ -22,26 +22,26 @@ def add_person(rod_cislo, name, surname):
             conn.commit()
 
 
-def update_person(rod_cislo, name, surname):
+def update_person(person_id, rod_cislo, name, surname):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            cur.callproc("package_person.update_person", [rod_cislo, name, surname])
+            cur.callproc("package_person.update_person", [person_id, rod_cislo, name, surname])
             conn.commit()
 
 
-def delete_person(rod_cislo):
+def delete_person(person_id):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            cur.callproc("package_person.delete_person", [rod_cislo])
+            cur.callproc("package_person.delete_person", [person_id])
             conn.commit()
 
-def get_person_age(rod_cislo):
+def get_person_age(person_id):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            return cur.callfunc("package_person.get_age", oracledb.DB_TYPE_NUMBER, [rod_cislo])
+            return cur.callfunc("package_person.get_age", oracledb.DB_TYPE_NUMBER, [person_id])
 
 
-def get_person_sex(rod_cislo):
+def get_person_sex(person_id):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            return cur.callfunc("package_person.get_sex", oracledb.DB_TYPE_VARCHAR, [rod_cislo])
+            return cur.callfunc("package_person.get_sex", oracledb.DB_TYPE_VARCHAR, [person_id])

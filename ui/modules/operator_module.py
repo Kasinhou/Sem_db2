@@ -10,7 +10,7 @@ class Operator_modul(Module):
 
     def __init__(self, root, person_module):
         super().__init__(root)
-        self.des = ["operator_id", "system_group_id", "personal_id_number", "username", "role", "active"]
+        self.des = ["person_id", "system_group_id", "personal_id_number", "username", "role", "active"]
         self.person_modul = person_module
 
     def add(self):
@@ -28,7 +28,7 @@ class Operator_modul(Module):
 
         try:
             operators.add_operator(
-                operator[0], self.person_modul.selected,
+                self.person_modul.selected, operator[0],
                 operator[1], operator[2], operator[3]
             )
         except Exception as exc:
@@ -41,16 +41,14 @@ class Operator_modul(Module):
         vals = tree.item(self.selected, "values")
 
         operator = open_form(self.root, "Edit Operator Info", [
-            ("operator_id", "Operator ID (read-only ID)", int),
+            ("person_id", "Person ID (read-only ID)", int),
             ("system_group_id", "System group ID", int),
-            ("personal_id_number", "Personal identification number", str),
             ("username", "Username", str),
             ("role", "Role (DISPATCHER / SUPERVISOR / ADMIN)", str),
             ("active", "Active (Y / N)", str)
         ], {
-            "operator_id": vals[0],
+            "person_id": vals[0],
             "system_group_id": vals[1],
-            "personal_id_number": vals[2],
             "username": vals[3],
             "role": vals[4],
             "active": vals[5]
@@ -61,9 +59,9 @@ class Operator_modul(Module):
         try:
             operators.update_operator(
                 self.selected, operator[1], operator[2],
-                operator[3], operator[4], operator[5]
+                operator[3], operator[4]
             )
-            tree.item(self.selected, values=operator)
+            tree.item(self.selected, values=(operator[0], operator[1], vals[2], *operator[2:]))
         except Exception as exc:
             messagebox.showerror("Database error", str(exc))
 
