@@ -18,25 +18,30 @@ create or replace type t_gps_position as object (
 create or replace type t_equipment_tab as table of varchar2(100);
 /
 
+-- kolekcia telefonnych cisel kontaktu
+create or replace type t_phone_tab as table of varchar2(20);
+/
+
 -- sekvencie pre primarne kluce tabuliek
+-- operator a contact nemaju vlastnu sekvenciu, preberaju person_id z personal_data
+create sequence seq_person start with 1 increment by 1 nocache;
 create sequence seq_unit_type start with 1 increment by 1 nocache;
 create sequence seq_system_group start with 1 increment by 1 nocache;
 create sequence seq_unit start with 1 increment by 1 nocache;
-create sequence seq_operator start with 1 increment by 1 nocache;
-create sequence seq_contact start with 1 increment by 1 nocache;
 create sequence seq_case_file start with 1 increment by 1 nocache;
 create sequence seq_fault_report start with 1 increment by 1 nocache;
-create sequence seq_case_unit_assignment start with 1 increment by 1 nocache;
 create sequence seq_call_record start with 1 increment by 1 nocache;
 create sequence seq_attachment start with 1 increment by 1 nocache;
 create sequence seq_case_note start with 1 increment by 1 nocache;
 
 -- jednotlive tabulky
 create table personal_data (
+    person_id number default seq_person.nextval not null,
     rod_cislo char(11) not null,
     name varchar2(20) not null,
     surname varchar2(30) not null,
-    constraint pk_personal_data primary key (rod_cislo)
+    constraint pk_personal_data primary key (person_id),
+    constraint uq_personal_data_rod_cislo unique (rod_cislo)
 );
 
 create table unit_type (
@@ -71,29 +76,29 @@ create table unit (
 )
 nested table equipment store as unit_equipment_nt;
 
+-- ISA hierarchia: operator a contact su podtypy personal_data (zdielaju person_id)
 create table operator (
-    operator_id number default seq_operator.nextval not null,
+    person_id number not null,
     system_group_id number not null,
-    rod_cislo char(11) not null,
     username varchar2(30) not null,
     role varchar2(20) not null,
     active char(1) not null,
-    constraint pk_operator primary key (operator_id),
+    constraint pk_operator primary key (person_id),
     constraint uq_operator_username unique (username),
     constraint fk_operator_group
         foreign key (system_group_id) references system_group (system_group_id),
     constraint fk_operator_person
-        foreign key (rod_cislo) references personal_data (rod_cislo)
+        foreign key (person_id) references personal_data (person_id)
 );
 
 create table contact (
-    contact_id number default seq_contact.nextval not null,
-    rod_cislo char(11) not null,
-    phone_number varchar2(20) not null,
-    constraint pk_contact primary key (contact_id),
+    person_id number not null,
+    phone_numbers t_phone_tab,
+    constraint pk_contact primary key (person_id),
     constraint fk_contact_person
-        foreign key (rod_cislo) references personal_data (rod_cislo)
-);
+        foreign key (person_id) references personal_data (person_id)
+)
+nested table phone_numbers store as contact_phone_nt;
 
 create table case_file (
     case_id number default seq_case_file.nextval not null,
@@ -104,7 +109,7 @@ create table case_file (
     weather_snapshot clob,
     constraint pk_case_file primary key (case_id),
     constraint fk_case_operator
-        foreign key (created_by) references operator (operator_id)
+        foreign key (created_by) references operator (person_id)
 );
 
 create table fault_report (
@@ -116,16 +121,15 @@ create table fault_report (
     resolved_at timestamp,
     constraint pk_fault_report primary key (fault_id),
     constraint fk_fault_unit foreign key (unit_id) references unit (unit_id),
-    constraint fk_fault_operator foreign key (reported_by) references operator (operator_id)
+    constraint fk_fault_operator foreign key (reported_by) references operator (person_id)
 );
 
 create table case_unit_assignment (
-    assignment_id number default seq_case_unit_assignment.nextval not null,
     case_id number not null,
     unit_id number not null,
     dispatched_at timestamp not null,
     arrived_at timestamp,
-    constraint pk_case_unit_assignment primary key (assignment_id),
+    constraint pk_case_unit_assignment primary key (case_id, unit_id),
     constraint fk_cua_case foreign key (case_id) references case_file (case_id),
     constraint fk_cua_unit foreign key (unit_id) references unit (unit_id)
 );
@@ -140,9 +144,9 @@ create table call_record (
     duration_seconds number not null,
     status varchar2(20) not null,
     constraint pk_call_record primary key (call_id),
-    constraint fk_call_contact foreign key (contact_id) references contact (contact_id),
+    constraint fk_call_contact foreign key (contact_id) references contact (person_id),
     constraint fk_call_unit foreign key (unit_id) references unit (unit_id),
-    constraint fk_call_operator foreign key (operator_id) references operator (operator_id),
+    constraint fk_call_operator foreign key (operator_id) references operator (person_id),
     constraint fk_call_case foreign key (case_id) references case_file (case_id)
 );
 
@@ -155,7 +159,7 @@ create table attachment (
     file_content blob not null,
     constraint pk_attachment primary key (attachment_id),
     constraint fk_attachment_operator
-        foreign key (uploaded_by) references operator (operator_id)
+        foreign key (uploaded_by) references operator (person_id)
 );
 
 create table case_note (
@@ -166,7 +170,7 @@ create table case_note (
     created_at timestamp not null,
     constraint pk_case_note primary key (note_id),
     constraint fk_note_case foreign key (case_id) references case_file (case_id),
-    constraint fk_note_operator foreign key (operator_id) references operator (operator_id)
+    constraint fk_note_operator foreign key (operator_id) references operator (person_id)
 );
 
 -- doplnit check constraints:
