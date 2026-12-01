@@ -11,7 +11,7 @@ skinparam ClassHeaderBackgroundColor #E9ECEF
 entity "UNIT_TYPE" as UNIT_TYPE {
   * unit_type_id : INTEGER  NN  <<PK>>
   --
-  code : VARCHAR2(20) NN
+  code : VARCHAR2(20) NN <<UQ>>
   name : VARCHAR2(50) NN
 }
 
@@ -48,7 +48,7 @@ entity "OPERATOR" as OPERATOR {
   * person_id : NUMBER NN <<PK,FK>>
   --
   system_group_id : NUMBER  NN <<FK>>
-  username : VARCHAR2(30) NN
+  username : VARCHAR2(30) NN <<UQ>>
   role : VARCHAR2(20) NN
   active : CHAR(1) NN
 }

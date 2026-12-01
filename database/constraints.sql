@@ -42,3 +42,7 @@ ALTER TABLE case_unit_assignment ADD CONSTRAINT chk_cua_dates
 
 ALTER TABLE call_record ADD CONSTRAINT chk_call_duration
     CHECK (duration_seconds >= 0);
+
+-- format rodneho cisla: RRMMDD/XXX alebo RRMMDD/XXXX (char(11) doplni medzeru pri 3-miestnej koncovke)
+ALTER TABLE personal_data ADD CONSTRAINT chk_person_rod_cislo
+    CHECK (REGEXP_LIKE(rod_cislo, '^[0-9]{6}/[0-9]{3,4} ?$'));
