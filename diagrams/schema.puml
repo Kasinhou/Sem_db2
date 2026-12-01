@@ -11,7 +11,7 @@ skinparam ClassHeaderBackgroundColor #E9ECEF
 entity "UNIT_TYPE" as UNIT_TYPE {
   * unit_type_id : INTEGER  NN  <<PK>>
   --
-  code : VARCHAR2(20) NN
+  code : VARCHAR2(20) NN <<UQ>>
   name : VARCHAR2(50) NN
 }
 
@@ -35,30 +35,29 @@ entity "SYSTEM_GROUP" as SYSTEM_GROUP {
   region : VARCHAR2(100) NN
 }
 
+entity "PERSONAL_DATA" as PERSONAL_DATA {
+  * person_id : NUMBER NN <<PK>>
+  --
+  rod_cislo : CHAR(11) NN <<UQ>>
+  name : VARCHAR2(20) NN
+  surname : VARCHAR2(30) NN
+}
 
+'shares identity (person_id) with PERSONAL_DATA
 entity "OPERATOR" as OPERATOR {
-  * operator_id : NUMBER <<PK>>
+  * person_id : NUMBER NN <<PK,FK>>
   --
   system_group_id : NUMBER  NN <<FK>>
-  rod_cislo : CHAR(11) NN  <<FK>>
-  username : VARCHAR2(30) NN
+  username : VARCHAR2(30) NN <<UQ>>
   role : VARCHAR2(20) NN
   active : CHAR(1) NN
 }
 
-'caller (external person)
+'caller (external person); phone numbers as a collection
 entity "CONTACT" as CONTACT {
-  * contact_id : NUMBER  NN <<PK>>
+  * person_id : NUMBER NN <<PK,FK>>
   --
-  rod_cislo : CHAR(11)  NN  <<FK>>
-  phone_number : VARCHAR2(20) NN
-}
-
-entity "PERSONAL_DATA" as PERSONAL_DATA {
-  * rod_cislo : CHAR(11) NN <<PK>>
-  --
-  name : VARCHAR2(20) NN
-  surname : VARCHAR2(30) NN
+  phone_numbers : T_PHONE_TAB <<COLLECTION>>
 }
 
 'Reporting a technical malfunction of the unit
@@ -87,10 +86,9 @@ entity "CASE_FILE" as CASE_FILE {
 'Which specific unit was deployed to which specific incident
 '(a single incident may involve multiple units; a single unit may be deployed to multiple incidents over time)
 entity "CASE_UNIT_ASSIGNMENT" as CASE_UNIT_ASSIGNMENT {
-  * assignment_id : NUMBER NN <<PK>>
+  * case_id : NUMBER NN <<PK,FK>>
+  * unit_id : NUMBER NN <<PK,FK>>
   --
-  case_id : NUMBER NN <<FK>>
-  unit_id : NUMBER NN <<FK>>
   dispatched_at : TIMESTAMP NN
   arrived_at : TIMESTAMP
 }
@@ -136,8 +134,10 @@ SYSTEM_GROUP ||--o{ UNIT : home_station
 SYSTEM_GROUP ||--o{ OPERATOR : employs
 SYSTEM_GROUP |o--o{ SYSTEM_GROUP : parent_of
 
-PERSONAL_DATA ||--o{ OPERATOR : has_details
-PERSONAL_DATA ||--o{ CONTACT : has_details
+' ISA hierarchia (generalizácia): OPERATOR a CONTACT sú podtypy PERSONAL_DATA
+PERSONAL_DATA <|-- OPERATOR
+PERSONAL_DATA <|-- CONTACT
+
 UNIT ||--o{ FAULT_REPORT : has_fault
 UNIT |o--o{ CALL_RECORD : radio_comm
 OPERATOR ||--o{ FAULT_REPORT : reports

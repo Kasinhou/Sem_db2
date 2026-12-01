@@ -1,26 +1,26 @@
 -- nahodne data - zatial len na checkpoint, potom budeme riesit asi inak
 
 -- personal_data
-insert into personal_data (rod_cislo, name, surname) values ('900101/1001', 'Jozef', 'Novak');
-insert into personal_data (rod_cislo, name, surname) values ('905202/1002', 'Maria', 'Kovacova');
-insert into personal_data (rod_cislo, name, surname) values ('900303/1003', 'Peter', 'Horvath');
-insert into personal_data (rod_cislo, name, surname) values ('905404/1004', 'Lucia', 'Vargova');
-insert into personal_data (rod_cislo, name, surname) values ('905505/1005', 'Zuzana', 'Tothova');
-insert into personal_data (rod_cislo, name, surname) values ('900606/1006', 'Roman', 'Balaz');
-insert into personal_data (rod_cislo, name, surname) values ('900707/1007', 'Daniel', 'Kralik');
-insert into personal_data (rod_cislo, name, surname) values ('900808/1008', 'Stefan', 'Stefanik');
-insert into personal_data (rod_cislo, name, surname) values ('900909/1009', 'Gabriel', 'Molnar');
-insert into personal_data (rod_cislo, name, surname) values ('906010/1010', 'Veronika', 'Sokolova');
-insert into personal_data (rod_cislo, name, surname) values ('910101/2001', 'Martin', 'Maly');
-insert into personal_data (rod_cislo, name, surname) values ('915202/2002', 'Jana', 'Velka');
-insert into personal_data (rod_cislo, name, surname) values ('910303/2003', 'Tomas', 'Dlhy');
-insert into personal_data (rod_cislo, name, surname) values ('915404/2004', 'Eva', 'Novotna');
-insert into personal_data (rod_cislo, name, surname) values ('910505/2005', 'Juraj', 'Cierny');
-insert into personal_data (rod_cislo, name, surname) values ('915606/2006', 'Katarina', 'Biela');
-insert into personal_data (rod_cislo, name, surname) values ('910707/2007', 'Michal', 'Zeleny');
-insert into personal_data (rod_cislo, name, surname) values ('915808/2008', 'Simona', 'Modra');
-insert into personal_data (rod_cislo, name, surname) values ('910909/2009', 'Andrej', 'Kratky');
-insert into personal_data (rod_cislo, name, surname) values ('916010/2010', 'Barbora', 'Stredna');
+insert into personal_data (person_id, rod_cislo, name, surname) values (1, '900101/1001', 'Jozef', 'Novak');
+insert into personal_data (person_id, rod_cislo, name, surname) values (2, '905202/1002', 'Maria', 'Kovacova');
+insert into personal_data (person_id, rod_cislo, name, surname) values (3, '900303/1003', 'Peter', 'Horvath');
+insert into personal_data (person_id, rod_cislo, name, surname) values (4, '905404/1004', 'Lucia', 'Vargova');
+insert into personal_data (person_id, rod_cislo, name, surname) values (5, '905505/1005', 'Zuzana', 'Tothova');
+insert into personal_data (person_id, rod_cislo, name, surname) values (6, '900606/1006', 'Roman', 'Balaz');
+insert into personal_data (person_id, rod_cislo, name, surname) values (7, '900707/1007', 'Daniel', 'Kralik');
+insert into personal_data (person_id, rod_cislo, name, surname) values (8, '900808/1008', 'Stefan', 'Stefanik');
+insert into personal_data (person_id, rod_cislo, name, surname) values (9, '900909/1009', 'Gabriel', 'Molnar');
+insert into personal_data (person_id, rod_cislo, name, surname) values (10, '906010/1010', 'Veronika', 'Sokolova');
+insert into personal_data (person_id, rod_cislo, name, surname) values (11, '910101/2001', 'Martin', 'Maly');
+insert into personal_data (person_id, rod_cislo, name, surname) values (12, '915202/2002', 'Jana', 'Velka');
+insert into personal_data (person_id, rod_cislo, name, surname) values (13, '910303/2003', 'Tomas', 'Dlhy');
+insert into personal_data (person_id, rod_cislo, name, surname) values (14, '915404/2004', 'Eva', 'Novotna');
+insert into personal_data (person_id, rod_cislo, name, surname) values (15, '910505/2005', 'Juraj', 'Cierny');
+insert into personal_data (person_id, rod_cislo, name, surname) values (16, '915606/2006', 'Katarina', 'Biela');
+insert into personal_data (person_id, rod_cislo, name, surname) values (17, '910707/2007', 'Michal', 'Zeleny');
+insert into personal_data (person_id, rod_cislo, name, surname) values (18, '915808/2008', 'Simona', 'Modra');
+insert into personal_data (person_id, rod_cislo, name, surname) values (19, '910909/2009', 'Andrej', 'Kratky');
+insert into personal_data (person_id, rod_cislo, name, surname) values (20, '916010/2010', 'Barbora', 'Stredna');
 
 -- unit_type
 insert into unit_type (unit_type_id, code, name) values (1, 'AMB', 'Ambulancia');
@@ -59,28 +59,28 @@ insert into unit (unit_id, unit_type_id, system_group_id, status, last_position,
 insert into unit (unit_id, unit_type_id, system_group_id, status, last_position, equipment) values (10, 9, 6, 'AVAILABLE', t_gps_position(48.3060, 18.0800, null), t_equipment_tab('Motorka','Lekarnicka'));
 
 -- operator
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (1, 7, '900101/1001', 'jnovak', 'DISPATCHER', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (2, 7, '905202/1002', 'mkovac', 'DISPATCHER', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (3, 8, '900303/1003', 'phorvath', 'SUPERVISOR', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (4, 8, '905404/1004', 'lvarga', 'DISPATCHER', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (5, 9, '905505/1005', 'ztoth', 'DISPATCHER', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (6, 9, '900606/1006', 'rbalaz', 'SUPERVISOR', 'N');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (7, 10, '900707/1007', 'dkralik', 'DISPATCHER', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (8, 10, '900808/1008', 'sstefan', 'DISPATCHER', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (9, 4, '900909/1009', 'gmolnar', 'ADMIN', 'Y');
-insert into operator (operator_id, system_group_id, rod_cislo, username, role, active) values (10, 6, '906010/1010', 'vsokol', 'DISPATCHER', 'N');
+insert into operator (person_id, system_group_id, username, role, active) values (1, 7, 'jnovak', 'DISPATCHER', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (2, 7, 'mkovac', 'DISPATCHER', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (3, 8, 'phorvath', 'SUPERVISOR', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (4, 8, 'lvarga', 'DISPATCHER', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (5, 9, 'ztoth', 'DISPATCHER', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (6, 9, 'rbalaz', 'SUPERVISOR', 'N');
+insert into operator (person_id, system_group_id, username, role, active) values (7, 10, 'dkralik', 'DISPATCHER', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (8, 10, 'sstefan', 'DISPATCHER', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (9, 4, 'gmolnar', 'ADMIN', 'Y');
+insert into operator (person_id, system_group_id, username, role, active) values (10, 6, 'vsokol', 'DISPATCHER', 'N');
 
 -- contact
-insert into contact (contact_id, rod_cislo, phone_number) values (1, '910101/2001', '+421901111001');
-insert into contact (contact_id, rod_cislo, phone_number) values (2, '915202/2002', '+421901111002');
-insert into contact (contact_id, rod_cislo, phone_number) values (3, '910303/2003', '+421901111003');
-insert into contact (contact_id, rod_cislo, phone_number) values (4, '915404/2004', '+421901111004');
-insert into contact (contact_id, rod_cislo, phone_number) values (5, '910505/2005', '+421901111005');
-insert into contact (contact_id, rod_cislo, phone_number) values (6, '915606/2006', '+421901111006');
-insert into contact (contact_id, rod_cislo, phone_number) values (7, '910707/2007', '+421901111007');
-insert into contact (contact_id, rod_cislo, phone_number) values (8, '915808/2008', '+421901111008');
-insert into contact (contact_id, rod_cislo, phone_number) values (9, '910909/2009', '+421901111009');
-insert into contact (contact_id, rod_cislo, phone_number) values (10, '916010/2010', '+421901111010');
+insert into contact (person_id, phone_numbers) values (11, t_phone_tab('+421901111001'));
+insert into contact (person_id, phone_numbers) values (12, t_phone_tab('+421901111002'));
+insert into contact (person_id, phone_numbers) values (13, t_phone_tab('+421901111003'));
+insert into contact (person_id, phone_numbers) values (14, t_phone_tab('+421901111004'));
+insert into contact (person_id, phone_numbers) values (15, t_phone_tab('+421901111005'));
+insert into contact (person_id, phone_numbers) values (16, t_phone_tab('+421901111006'));
+insert into contact (person_id, phone_numbers) values (17, t_phone_tab('+421901111007'));
+insert into contact (person_id, phone_numbers) values (18, t_phone_tab('+421901111008'));
+insert into contact (person_id, phone_numbers) values (19, t_phone_tab('+421901111009'));
+insert into contact (person_id, phone_numbers) values (20, t_phone_tab('+421901111010'));
 
 -- case_file
 insert into case_file (case_id, created_by, status, opened_at, closed_at, weather_snapshot) values (1, 1, 'CLOSED', timestamp '2026-01-05 08:12:00', timestamp '2026-01-05 09:40:00', 'Jasno, 2 C');
@@ -107,27 +107,27 @@ insert into fault_report (fault_id, unit_id, reported_by, status, reported_at, r
 insert into fault_report (fault_id, unit_id, reported_by, status, reported_at, resolved_at) values (10, 10, 10, 'IN_PROGRESS', timestamp '2026-01-14 20:40:00', null);
 
 -- case_unit_assignment
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (1, 1, 1, timestamp '2026-01-05 08:15:00', timestamp '2026-01-05 08:35:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (2, 2, 2, timestamp '2026-01-07 14:35:00', timestamp '2026-01-07 14:55:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (3, 3, 3, timestamp '2026-01-10 21:10:00', null);
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (4, 4, 4, timestamp '2026-01-12 03:50:00', timestamp '2026-01-12 04:20:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (5, 5, 5, timestamp '2026-01-15 11:25:00', timestamp '2026-01-15 11:45:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (6, 6, 6, timestamp '2026-01-18 17:05:00', null);
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (7, 7, 7, timestamp '2026-01-20 09:55:00', timestamp '2026-01-20 10:15:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (8, 8, 8, timestamp '2026-01-22 23:15:00', timestamp '2026-01-22 23:40:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (9, 9, 9, timestamp '2026-01-25 06:40:00', timestamp '2026-01-25 07:05:00');
-insert into case_unit_assignment (assignment_id, case_id, unit_id, dispatched_at, arrived_at) values (10, 10, 10, timestamp '2026-01-28 19:30:00', null);
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (1, 1, timestamp '2026-01-05 08:15:00', timestamp '2026-01-05 08:35:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (2, 2, timestamp '2026-01-07 14:35:00', timestamp '2026-01-07 14:55:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (3, 3, timestamp '2026-01-10 21:10:00', null);
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (4, 4, timestamp '2026-01-12 03:50:00', timestamp '2026-01-12 04:20:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (5, 5, timestamp '2026-01-15 11:25:00', timestamp '2026-01-15 11:45:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (6, 6, timestamp '2026-01-18 17:05:00', null);
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (7, 7, timestamp '2026-01-20 09:55:00', timestamp '2026-01-20 10:15:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (8, 8, timestamp '2026-01-22 23:15:00', timestamp '2026-01-22 23:40:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (9, 9, timestamp '2026-01-25 06:40:00', timestamp '2026-01-25 07:05:00');
+insert into case_unit_assignment (case_id, unit_id, dispatched_at, arrived_at) values (10, 10, timestamp '2026-01-28 19:30:00', null);
 
 -- call_record
-insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (1, 1, null, 1, 1, timestamp '2026-01-05 08:10:00', 95, 'COMPLETED');
+insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (1, 11, null, 1, 1, timestamp '2026-01-05 08:10:00', 95, 'COMPLETED');
 insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (2, null, 2, 2, 2, timestamp '2026-01-07 14:28:00', 140, 'COMPLETED');
-insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (3, 3, null, 3, 3, timestamp '2026-01-10 21:02:00', 60, 'MISSED');
+insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (3, 13, null, 3, 3, timestamp '2026-01-10 21:02:00', 60, 'MISSED');
 insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (4, null, 4, 4, 4, timestamp '2026-01-12 03:43:00', 200, 'COMPLETED');
-insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (5, 5, null, 5, 5, timestamp '2026-01-15 11:18:00', 75, 'TRANSFERRED');
+insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (5, 15, null, 5, 5, timestamp '2026-01-15 11:18:00', 75, 'TRANSFERRED');
 insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (6, null, 6, 6, 6, timestamp '2026-01-18 16:58:00', 110, 'COMPLETED');
-insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (7, 7, null, 7, 7, timestamp '2026-01-20 09:48:00', 50, 'DROPPED');
+insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (7, 17, null, 7, 7, timestamp '2026-01-20 09:48:00', 50, 'DROPPED');
 insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (8, null, 8, 8, 8, timestamp '2026-01-22 23:08:00', 180, 'COMPLETED');
-insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (9, 9, null, 9, 9, timestamp '2026-01-25 06:33:00', 90, 'COMPLETED');
+insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (9, 19, null, 9, 9, timestamp '2026-01-25 06:33:00', 90, 'COMPLETED');
 insert into call_record (call_id, contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status) values (10, null, 10, 10, 10, timestamp '2026-01-28 19:22:00', 130, 'MISSED');
 
 -- attachment
@@ -157,14 +157,12 @@ insert into case_note (note_id, case_id, operator_id, note_text, created_at) val
 commit;
 
 -- posun sekvencii, kedze sme ich manualne vlozili
+alter sequence seq_person restart start with 21;
 alter sequence seq_unit_type restart start with 11;
 alter sequence seq_system_group restart start with 11;
 alter sequence seq_unit restart start with 11;
-alter sequence seq_operator restart start with 11;
-alter sequence seq_contact restart start with 11;
 alter sequence seq_case_file restart start with 11;
 alter sequence seq_fault_report restart start with 11;
-alter sequence seq_case_unit_assignment restart start with 11;
 alter sequence seq_call_record restart start with 11;
 alter sequence seq_attachment restart start with 11;
 alter sequence seq_case_note restart start with 11;
