@@ -8,7 +8,7 @@ class Report_menu:
 
     def __init__(self, root,
         operator_module,
-        call_report_module,
+        call_record_module,
         case_file_module,
         fault_report_module,
         case_unit_module,
@@ -17,16 +17,16 @@ class Report_menu:
         self.root = root
 
         self.operator_module = operator_module
-        self.call_report_module = call_report_module
+        self.call_record_module = call_record_module
         self.fault_report_module = fault_report_module
         self.case_file_module = case_file_module
         self.case_unit_module = case_unit_module
         self.attachment_module = attachment_module
         self.case_note_module = case_note_module
 
-        self.modules = [self.operator_module, self.call_report_module, self.fault_report_module, self.case_file_module, self.case_unit_module, self.attachment_module, self.case_note_module]
+        self.modules = [self.operator_module, self.call_record_module, self.fault_report_module, self.case_file_module, self.case_unit_module, self.attachment_module, self.case_note_module]
 
-        self.current_view = 0 #0 - operators, 1-call reports, 2 - fault reports, 3 - case files, 4 - case unit assognments, 5 -attachments, 6 case notes
+        self.current_view = 0 #0 - operators, 1 - call records, 2 - fault reports, 3 - case files, 4 - case unit assognments, 5 -attachments, 6 case notes
 
         self.create()
 
@@ -46,7 +46,7 @@ class Report_menu:
 
         self.action_buttons = []
 
-        # VRCH: GET operators| GET/ADD Call Reports(av only if op selected) | GET/ADD Fault Reports(av only if op selected) | GET/ADD Case files(av only if op selected)
+        # VRCH: GET operators| GET/ADD Call Records(av only if op selected) | GET/ADD Fault Reports(av only if op selected) | GET/ADD Case files(av only if op selected)
         ttk.Button(
             top_buttons,
             text="Get Operator Infos",
@@ -55,15 +55,15 @@ class Report_menu:
 
         button = ttk.Button(
             top_buttons,
-            text="Get Call Reports",
+            text="Get Call Records",
             command=lambda: (setattr(self, "current_view", 1), self.update_view_table())
         )
         button.pack(side="left", padx=(0, 10))
         self.action_buttons.append(button)   
         button = ttk.Button(
             top_buttons,
-            text="Add Call Report",
-            command=lambda: (self.call_report_module.add() ,setattr(self, "current_view", 1), self.update_view_table())
+            text="Add Call Record",
+            command=lambda: (self.call_record_module.add() ,setattr(self, "current_view", 1), self.update_view_table())
         )
         button.pack(side="left", padx=(0, 10))
         self.action_buttons.append(button)        
@@ -185,7 +185,7 @@ class Report_menu:
                     for i in range(8):
                         self.action_buttons[i].config(state="normal")
                 case 1:
-                    self.call_report_module.selected = int(selected[0])
+                    self.call_record_module.selected = int(selected[0])
                     for i in range(6,8):
                         self.action_buttons[i].config(state="normal")
                 case 2:

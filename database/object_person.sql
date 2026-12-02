@@ -39,6 +39,13 @@ create or replace type body t_person as
         );
         
         return floor(months_between(sysdate, dat_narodenia) / 12);
+    exception
+        -- rod_cislo does not contain a valid date of birth
+        when others then
+            package_errors.raise_app_error(
+                    package_errors.c_err_check_violated,
+                    'Invalid rod_cislo ' || self.rod_cislo
+            );
     end;
 
     member function get_sex
@@ -50,6 +57,13 @@ create or replace type body t_person as
         else
             return 'male';
         end if;
+    exception
+        -- month part of rod_cislo is not a number
+        when value_error then
+            package_errors.raise_app_error(
+                    package_errors.c_err_check_violated,
+                    'Invalid rod_cislo ' || self.rod_cislo
+            );
     end;
     
     member function get_full_name

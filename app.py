@@ -2,13 +2,13 @@
 import tkinter as tk
 from tkinter import ttk
 
-import src.db as db
-from ui.people_menu import People_menu
-from ui.system_group_menu import System_group_menu
-from ui.report_menu import Report_menu
+from ui.menus.people_menu import People_menu
+from ui.menus.system_group_menu import System_group_menu
+from ui.menus.report_menu import Report_menu
+from ui.menus.call_record_menu import Call_record_menu
 
 from ui.modules.attachment_module import Attachment_module
-from ui.modules.call_report_module import Call_report_module
+from ui.modules.call_record_module import Call_record_module
 from ui.modules.case_file_module import Case_file_module
 from ui.modules.case_note_module import Case_note_module
 from ui.modules.case_unit_module import Case_unit_assignment_module
@@ -31,7 +31,7 @@ class Application:
         self.contact_module = Contact_module(self.root, self.person_module)
         self.operator_module = Operator_modul(self.root, self.person_module)
         self.fault_report_module = Fault_report_module(self.root, self.operator_module)
-        self.call_report_module = Call_report_module(self.root, self.operator_module)
+        self.call_record_module = Call_record_module(self.root, self.operator_module)
         self.case_file_module = Case_file_module(self.root, self.operator_module)
         self.case_unit_ass_module = Case_unit_assignment_module(self.root, self.case_file_module)
         self.attachment_module = Attachment_module(self.root, self.case_file_module)
@@ -57,6 +57,11 @@ class Application:
             label="Report",
             command=self.show_report_menu
         )
+        self.menu.add_command(
+            label="Call Records",
+            command=self.show_call_record_menu
+        )
+
         self.menu.add_separator()
         self.menu.add_command(
             label="Exit",
@@ -106,7 +111,16 @@ class Application:
         self.current_menu = ttk.Frame(self.content_frame)
         self.current_menu.pack(fill="both", expand=True)
 
-        Report_menu(self.current_menu, self.operator_module, self.call_report_module, self.case_file_module, self.fault_report_module, self.case_unit_ass_module, self.attachment_module, self.case_note_module)
+        Report_menu(self.current_menu, self.operator_module, self.call_record_module, self.case_file_module, self.fault_report_module, self.case_unit_ass_module, self.attachment_module, self.case_note_module)
+
+    def show_call_record_menu(self):
+        self.clear_menu()
+
+        self.current_menu = ttk.Frame(self.content_frame)
+        self.current_menu.pack(fill="both", expand=True)
+
+        Call_record_menu(self.current_menu, self.call_record_module, self.operator_module)
+
 
 
 if __name__ == "__main__":

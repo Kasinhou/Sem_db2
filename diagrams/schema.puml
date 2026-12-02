@@ -80,6 +80,7 @@ entity "CASE_FILE" as CASE_FILE {
   opened_at : TIMESTAMP NN
   closed_at : TIMESTAMP
   weather_snapshot : CLOB
+  incident_location : T_GPS_POSITION <<OBJECT>>
 }
 
 'Which specific unit was deployed to which specific incident
