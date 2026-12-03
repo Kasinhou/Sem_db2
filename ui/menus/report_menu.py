@@ -170,6 +170,8 @@ class Report_menu:
             self.tree.insert("", "end", iid=row[0], values=row)
         
         for module in self.modules:
+            if self.current_view == 2 and module is self.operator_module:
+                continue
             module.selected = None
         for button in self.action_buttons:
             button.config(state="disabled")
@@ -211,6 +213,8 @@ class Report_menu:
                         self.action_buttons[i].config(state="normal")
         else:
             for module in self.modules:
+                if self.current_view == 2 and module is self.operator_module:
+                    continue
                 module.selected = None
             for button in self.action_buttons:
                 button.config(state="disabled")
@@ -223,6 +227,7 @@ class Report_menu:
 
     def edit_data(self):
         self.modules[self.current_view].edit(self.tree)
+        self.load_data()
 
     def delete_data(self):        
         self.modules[self.current_view].delete()
