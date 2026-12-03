@@ -1,82 +1,89 @@
+from datetime import datetime
+from tkinter import messagebox
+
+import src.case_unit_assignments as assignments
 from ui.modules.module import Module
 from ui.reusable_ui_elements import open_form
-import tkinter as tk
-from tkinter import ttk, messagebox
-from datetime import date, datetime
+
 
 class Case_unit_assignment_module(Module):
     def __init__(self, root, case_file_module):
         super().__init__(root)
         self.case_file_module = case_file_module
-        self.des = ["assignment_id", "case_id", "unit_id", "dispatched_at", "arrived_at"]
-        self.bigest_assignment_id = 0
-    
+        self.des = ["case_id", "unit_id", "dispatched_at", "arrived_at"]
+
     def add(self):
-        if self.case_file_module.selected is None:
+        if not self.case_file_module.selected:
             return
-    
-        case_file = open_form(self.root,"Add Case Unit assignment", [
+
+        case_id, _created_by = self.case_file_module.selected
+        record = open_form(self.root, "Add Case Unit Assignment", [
             ("unit_id", "Unit ID", int),
             ("dispatched_at", "Dispatched at", datetime),
-            ("arrived_at", "Arrived at", datetime)
+            ("arrived_at", "Arrived at (optional)", "optional_datetime"),
         ])
-        if(case_file is None):
+        if record is None:
             return
-        #use sql
-        self.bigest_assignment_id += 1
-        self.values.append((self.bigest_assignment_id, self.case_file_module.selected[0], *case_file))
-    
-    def edit(self,tree):
-        if self.selected is None:
+
+        try:
+            assignments.add_assignment(int(case_id), *record)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+
+    def edit(self, tree):
+        if not self.selected:
             return
-    
-        vals = tree.item(self.selected, "values")
-        "operator_id","system_group_id","username","role","hire_date","personal_id_number"
-        case_file = open_form(self.root,"Edit Case Unit assignment", [
+
+        case_id, old_unit_id = self.selected
+        item_id = f"{case_id}:{old_unit_id}"
+        vals = tree.item(item_id, "values")
+        record = open_form(self.root, "Edit Case Unit Assignment", [
             ("unit_id", "Unit ID", int),
             ("dispatched_at", "Dispatched at", datetime),
-            ("arrived_at", "Arrived at", datetime)
+            ("arrived_at", "Arrived at (optional)", "optional_datetime"),
         ], {
-            "unit_id": vals[2],
-            "dispatched_at": vals[3],
-            "arrived_at": vals[4]
+            "unit_id": vals[1],
+            "dispatched_at": vals[2],
+            "arrived_at": vals[3] or None,
         })
-        if(case_file is None):
+        if record is None:
             return
-    
-        tree.item(self.selected, values=(self.selected, vals[1], *case_file))  
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values[i] = (self.selected, vals[1], *case_file)
-                break
-        #use sql to save operator      
-    
+
+        try:
+            assignments.update_assignment(
+                int(case_id), int(old_unit_id), *record
+            )
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+
     def delete(self):
-        if self.selected is None:
+        if not self.selected:
             return
-    
+
+        case_id, unit_id = self.selected
         if not messagebox.askyesno(
             "Confirm delete",
-            "Do you really want to delete this case unit assignment?"
+            "Do you really want to delete this case unit assignment?",
+            parent=self.root,
         ):
             return
-    
-        #ADD SQL
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values.remove(self.values[i])
-                break
-    
-        self.selected = None    
-    
-    def load(self):
-        #add sql
-        res = []
 
-        if self.case_file_module.selected is None:
-            return res
+        try:
+            assignments.delete_assignment(int(case_id), int(unit_id))
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
         else:
-            for value in self.values:
-                if value[1] == self.case_file_module.selected[0]:
-                    res.append(value)
-        return res
+            self.selected = None
+
+    def load(self):
+        if not self.case_file_module.selected:
+            return []
+
+        case_id, _created_by = self.case_file_module.selected
+        try:
+            rows = assignments.list_assignments(int(case_id))
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return []
+
+        return [tuple("" if value is None else value for value in row) for row in rows]
