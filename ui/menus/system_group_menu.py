@@ -1,7 +1,6 @@
-import tkinter as tk
-from tkinter import ttk, messagebox
-from ui.reusable_ui_elements import setup_table, open_form, update_table_columns
-from datetime import date, datetime
+from tkinter import ttk
+
+from ui.reusable_ui_elements import setup_table, update_table_columns
 
 class System_group_menu:
     def __init__(self, root, group_module, unit_module, unit_type_module):
@@ -36,7 +35,8 @@ class System_group_menu:
             text="Add System group",
             command=lambda: (
                 self.system_group_module.add(),
-                self.load_data()
+                setattr(self, "current_view", 0),
+                self.update_view_table()
             )
         ).pack(side="left", padx=(0, 10))
 
@@ -59,7 +59,7 @@ class System_group_menu:
         ttk.Button(
             top_buttons,
             text="Get Units",
-            command=lambda: (setattr(self, "current_view", 1), self.update_view_table())
+            command=self.show_units
         ).pack(side="left", padx=(0, 10))
 
         ttk.Button(
@@ -88,12 +88,10 @@ class System_group_menu:
         buttons = [
             ("Edit", self.edit_data),
             ("Delete", self.delete_data),
-            ("Add Unit", lambda: (
-                    self.unit_module.add(),
-                    setattr(self, "current_view", 1),
-                    self.update_view_table()
-                )
-            ),
+            ("Add Unit", self.add_unit_for_selected_group),
+            ("Manage Equipment", lambda: (
+                self.unit_module.manage_equipment(self.load_data)
+            )),
         ]
 
         for text, command in buttons:
@@ -105,6 +103,18 @@ class System_group_menu:
             )
             button.pack(side="left", padx=5)
             self.action_buttons.append(button)
+        self.action_buttons[3].pack_forget()
+
+    def show_units(self):
+        self.unit_module.group_filter = self.system_group_module.selected
+        self.current_view = 1
+        self.update_view_table()
+
+    def add_unit_for_selected_group(self):
+        self.unit_module.group_filter = self.system_group_module.selected
+        self.unit_module.add()
+        self.current_view = 1
+        self.update_view_table()
 
     def load_data(self):        
         self.tree.delete(*self.tree.get_children())
@@ -125,11 +135,12 @@ class System_group_menu:
             match self.current_view:
                 case 0:
                     self.system_group_module.selected = int(selected[0])
-                    for button in self.action_buttons:
-                        button.config(state="normal")
+                    for i in (0, 1, 2):
+                        self.action_buttons[i].config(state="normal")
+                    self.action_buttons[3].config(state="disabled")
                 case 1:
                     self.unit_module.selected = int(selected[0])                
-                    for i in range(2):
+                    for i in (0, 1, 3):
                         self.action_buttons[i].config(state="normal")
                 case 2:
                     self.unit_type_module.selected = int(selected[0])               
@@ -144,6 +155,14 @@ class System_group_menu:
    
     
     def update_view_table(self):
+        if self.current_view == 0:
+            self.action_buttons[2].pack(side="left", padx=5)
+        else:
+            self.action_buttons[2].pack_forget()
+        if self.current_view == 1:
+            self.action_buttons[3].pack(side="left", padx=5)
+        else:
+            self.action_buttons[3].pack_forget()
         update_table_columns(self.tree, self.modules[self.current_view].des)
         self.load_data()    
 

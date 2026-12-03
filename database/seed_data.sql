@@ -58,6 +58,8 @@ insert into unit (unit_id, unit_type_id, system_group_id, status, last_position,
 insert into unit (unit_id, unit_type_id, system_group_id, status, last_position, equipment) values (9, 8, 4, 'DISPATCHED', t_gps_position(48.7164, 21.2611, null), t_equipment_tab('Vrtulnik','Navijak','Nosidla'));
 insert into unit (unit_id, unit_type_id, system_group_id, status, last_position, equipment) values (10, 9, 6, 'AVAILABLE', t_gps_position(48.3060, 18.0800, null), t_equipment_tab('Motorka','Lekarnicka'));
 
+select * from unit;
+
 -- operator
 insert into operator (person_id, system_group_id, username, role, active) values (1, 7, 'jnovak', 'DISPATCHER', 'Y');
 insert into operator (person_id, system_group_id, username, role, active) values (2, 7, 'mkovac', 'DISPATCHER', 'Y');

@@ -1,41 +1,51 @@
-from ui.reusable_ui_elements import open_form
-import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox
 
+import src.unit_types as unit_types
 from ui.modules.module import Module
+from ui.reusable_ui_elements import open_form
+
 
 class Unit_type_module(Module):
-
     def __init__(self, root, group_module):
         super().__init__(root)
-        self.values = [(0, "A56", "hasici")]
-        self.bigest_unit_type_id = 0
+        self.system_group_module = group_module
+        self.des = ["unit_type_id", "code", "name"]
 
-        self.syste_group_module = group_module
+    def add(self):
+        unit_type = open_form(self.root, "Add Unit Type", [
+            ("code", "Code", str),
+            ("name", "Name", str)
+        ])
+        if unit_type is None:
+            return
 
-        self.des = ["unit_type_id", "code", "name"]  
-    
+        try:
+            unit_types.add_unit_type(*unit_type)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+
     def edit(self, tree):
         if self.selected is None:
             return
 
-        vals = tree.item(self.selected, "values")
-        unit_type = open_form(self.root,"Edit Unit type Info", [
+        values = tree.item(self.selected, "values")
+        unit_type = open_form(self.root, "Edit Unit Type", [
             ("code", "Code", str),
             ("name", "Name", str)
         ], {
-            "code": vals[1],
-            "name": vals[2]
+            "code": values[1],
+            "name": values[2]
         })
-        if(unit_type is None):
+        if unit_type is None:
             return
 
-        tree.item(self.selected, values=(self.selected, *unit_type))  
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values[i] = (self.selected, *unit_type)  
-                break
-        #use sql to save operator        
+        try:
+            unit_types.update_unit_type(self.selected, *unit_type)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+            return
+
+        tree.item(self.selected, values=(self.selected, *unit_type))
 
     def delete(self):
         if self.selected is None:
@@ -47,26 +57,12 @@ class Unit_type_module(Module):
         ):
             return
 
-        #ADD SQL
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values.remove(self.values[i])
-                break
-        
-        self.selected = None   
-
-    def add(self):
-    
-        unit_type = open_form(self.root,"Add Unit Type", [
-            ("code", "Code", str),
-            ("name", "Name", str)
-        ])
-        if(unit_type is None):
-            return
-        #use sql
-        self.bigest_unit_type_id += 1
-        self.values.append((self.bigest_unit_type_id ,*unit_type))
+        try:
+            unit_types.delete_unit_type(self.selected)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+        else:
+            self.selected = None
 
     def load(self):
-        #sql
-        return self.values
+        return unit_types.list_unit_types()
