@@ -1,6 +1,4 @@
-
 -- vytvorenie celej DB v spravnom poradi (bez dat)
--- spustit v SQL Developeri cez "Run Script" (F5) alebo v SQL*Plus / SQLcl: @install.sql
 
 @@schema.sql
 @@constraints.sql

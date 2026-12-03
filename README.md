@@ -23,5 +23,6 @@ v rozšírení *SQL Developer* pre VS Code (`oracle.sql-developer`), prípadne v
 
 ## Naplnenie dátami
 
-- `database/seed_data.sql` - cca 10 vzorových riadkov na tabuľku. Pridat faker alebo ine generovanie
+- `python database/generator/generate_data.py` - zmaže dáta v tabuľkách a nahrá nové
+  (počty sú konštanty na začiatku súboru). S `--dry-run` len vygeneruje a vypíše počty.
 

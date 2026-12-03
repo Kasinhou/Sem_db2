@@ -1,4 +1,3 @@
-
 -- zmazanie vsetkych objektov projektu
 -- objekty, ktore neexistuju, sa preskocia, takze sa da spustit aj nad ciastocne nainstalovanou DB
 
