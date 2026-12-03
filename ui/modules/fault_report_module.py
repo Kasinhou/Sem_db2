@@ -28,7 +28,7 @@ class Fault_report_module(Module):
             ("unit_id", "Unit ID", int),
             ("status", "Status (OPEN / IN_PROGRESS / RESOLVED)", str),
             ("reported_at", "Reported at", datetime),
-            ("resolved_at", "Resolved at (optional)", datetime),
+            ("resolved_at", "Resolved at (optional)", "optional_datetime"),
         ])
         if record is None:
             return
@@ -47,7 +47,7 @@ class Fault_report_module(Module):
             ("unit_id", "Unit ID", int),
             ("status", "Status (OPEN / IN_PROGRESS / RESOLVED)", str),
             ("reported_at", "Reported at", datetime),
-            ("resolved_at", "Resolved at (optional)", datetime),
+            ("resolved_at", "Resolved at (optional)", "optional_datetime"),
         ], {
             "unit_id": vals[1],
             "status": vals[3],
