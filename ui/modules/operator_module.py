@@ -10,7 +10,7 @@ class Operator_modul(Module):
 
     def __init__(self, root, person_module):
         super().__init__(root)
-        self.des = ["person_id", "system_group_id", "personal_id_number", "username", "role", "active"]
+        self.des = ["person_id", "system_group_id", "username", "role", "active"]
         self.person_modul = person_module
 
     def add(self):
@@ -49,9 +49,9 @@ class Operator_modul(Module):
         ], {
             "person_id": vals[0],
             "system_group_id": vals[1],
-            "username": vals[3],
-            "role": vals[4],
-            "active": vals[5]
+            "username": vals[2],
+            "role": vals[3],
+            "active": vals[4]
         })
         if operator is None:
             return
@@ -61,7 +61,7 @@ class Operator_modul(Module):
                 self.selected, operator[1], operator[2],
                 operator[3], operator[4]
             )
-            tree.item(self.selected, values=(operator[0], operator[1], vals[2], *operator[2:]))
+            tree.item(self.selected, values=(operator[0], operator[1], *operator[2:]))
         except Exception as exc:
             messagebox.showerror("Database error", str(exc))
 
