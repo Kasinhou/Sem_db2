@@ -167,9 +167,14 @@ class Report_menu:
         self.tree.delete(*self.tree.get_children())
         
         for row in self.modules[self.current_view].load():
-            self.tree.insert("", "end", iid=row[0], values=row)
+            item_id = f"{row[0]}:{row[1]}" if self.current_view == 4 else row[0]
+            self.tree.insert("", "end", iid=item_id, values=row)
         
         for module in self.modules:
+            if self.current_view in (2, 3) and module is self.operator_module:
+                continue
+            if self.current_view in (4, 5, 6) and module is self.case_file_module:
+                continue
             module.selected = None
         for button in self.action_buttons:
             button.config(state="disabled")
@@ -198,7 +203,8 @@ class Report_menu:
                     for i in range(6,14):
                         self.action_buttons[i].config(state="normal")
                 case 4:
-                    self.case_unit_module.selected = int(selected[0])
+                    values = self.tree.item(selected[0], "values")
+                    self.case_unit_module.selected = (values[0], values[1])
                     for i in range(6,8):
                         self.action_buttons[i].config(state="normal")
                 case 5:
@@ -211,6 +217,10 @@ class Report_menu:
                         self.action_buttons[i].config(state="normal")
         else:
             for module in self.modules:
+                if self.current_view in (2, 3) and module is self.operator_module:
+                    continue
+                if self.current_view in (4, 5, 6) and module is self.case_file_module:
+                    continue
                 module.selected = None
             for button in self.action_buttons:
                 button.config(state="disabled")
@@ -223,6 +233,7 @@ class Report_menu:
 
     def edit_data(self):
         self.modules[self.current_view].edit(self.tree)
+        self.load_data()
 
     def delete_data(self):        
         self.modules[self.current_view].delete()

@@ -1,89 +1,94 @@
+from datetime import datetime
+from tkinter import messagebox
+
+import src.case_files as case_files
 from ui.modules.module import Module
 from ui.reusable_ui_elements import open_form
-import tkinter as tk
-from tkinter import ttk, messagebox
-from datetime import date, datetime
 
 
 class Case_file_module(Module):
     def __init__(self, root, operator_module):
         super().__init__(root)
         self.operator_module = operator_module
-        self.des = ["case_id", "created_by", "case_number", "opened_at", "closed_at", "status", "weather_snapshot"]
-        self.bigest_case_id = 0
-    
+        self.des = [
+            "case_id",
+            "created_by",
+            "status",
+            "opened_at",
+            "closed_at",
+            "weather_snapshot",
+        ]
+
     def add(self):
-        if self.operator_module.selected is None:
+        operator_id = self.operator_module.selected
+        if operator_id is None or operator_id is False:
             return
-    
-        case_file = open_form(self.root,"Add Case file", [
-            ("case_number", "Case number", str),
+
+        record = open_form(self.root, "Add Case File", [
+            ("status", "Status (OPEN / ACTIVE / CLOSED / CANCELLED)", str),
             ("opened_at", "Opened at", datetime),
-            ("closed_at", "Closed at", datetime),
-            ("status", "Status", str),
-            ("weather_snapshot", "Wather snapshot", "file")
+            ("closed_at", "Closed at (optional)", "optional_datetime"),
+            ("weather_snapshot", "Weather snapshot", str),
         ])
-        if(case_file is None):
+        if record is None:
             return
-        #use sql
-        self.bigest_case_id += 1
-        self.values.append((self.bigest_case_id, self.operator_module.selected, *case_file))
-    
-    def edit(self,tree):
-        if self.selected is None:
+
+        try:
+            case_files.add_case_file(operator_id, *record)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+
+    def edit(self, tree):
+        if not self.selected:
             return
-    
-        vals = tree.item(self.selected[0], "values")
-        "operator_id","system_group_id","username","role","hire_date","personal_id_number"
-        case_file = open_form(self.root,"Edit Case file", [
-            ("case_number", "Case number", str),
+
+        case_id, _created_by = self.selected
+        vals = tree.item(case_id, "values")
+        record = open_form(self.root, "Edit Case File", [
+            ("status", "Status (OPEN / ACTIVE / CLOSED / CANCELLED)", str),
             ("opened_at", "Opened at", datetime),
-            ("closed_at", "Closed at", datetime),
-            ("status", "Status", str),
-            ("weather_snapshot", "Wather snapshot", "file")
+            ("closed_at", "Closed at (optional)", "optional_datetime"),
+            ("weather_snapshot", "Weather snapshot", str),
         ], {
-            "case_number": vals[2],
+            "status": vals[2],
             "opened_at": vals[3],
-            "closed_at": vals[4],
-            "status": vals[5],
-            "weather_snapshot": vals[6]
+            "closed_at": vals[4] or None,
+            "weather_snapshot": vals[5] or "",
         })
-        if(case_file is None):
+        if record is None:
             return
-    
-        tree.item(self.selected[0], values=(self.selected[0], vals[1], *case_file))  
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected[0]:
-                self.values[i] = (self.selected[0], vals[1], *case_file)
-                break
-        #use sql to save operator      
-    
+
+        try:
+            case_files.update_case_file(int(case_id), *record)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+
     def delete(self):
-        if self.selected is None:
+        if not self.selected:
             return
-    
+
+        case_id, _created_by = self.selected
         if not messagebox.askyesno(
             "Confirm delete",
-            "Do you really want to delete this case file?"
+            "Do you really want to delete this case file?",
+            parent=self.root,
         ):
             return
-    
-        #ADD SQL
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected[0]:
-                self.values.remove(self.values[i])
-                break
-    
-        self.selected = None    
-    
-    def load(self):
-        #add sql
-        res = []
 
-        if self.operator_module.selected is None:
-            return res
+        try:
+            case_files.delete_case_file(int(case_id))
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
         else:
-            for value in self.values:
-                if value[1] == self.operator_module.selected:
-                    res.append(value)
-        return res
+            self.selected = None
+
+    def load(self):
+        try:
+            rows = case_files.list_case_files(
+                self.operator_module.selected or None
+            )
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return []
+
+        return [tuple("" if value is None else value for value in row) for row in rows]

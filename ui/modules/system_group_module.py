@@ -1,60 +1,53 @@
-from ui.reusable_ui_elements import open_form
-import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox
 
+import src.system_groups as system_groups
 from ui.modules.module import Module
+from ui.reusable_ui_elements import open_form
+
 
 class System_group_module(Module):
-
     def __init__(self, root):
         super().__init__(root)
-        self.values = [(0, None, "Blavacky Hasici", "Bratislava")]
-        self.bigest_system_group_id = 0
-
-        self.des = ["system_group_id", "parent_group_id", "name", "region"]    
+        self.des = ["system_group_id", "parent_group_id", "name", "region"]
 
     def add(self):
-        group = open_form(self.root,"Add System group", [
-            ("parent_group_id", "Parent group id", int),
+        group = open_form(self.root, "Add System Group", [
+            ("parent_group_id", "Parent group ID (optional)", int),
             ("name", "Name", str),
             ("region", "Region", str)
         ])
-
-        if(group is None):
+        if group is None:
             return
-        
-        #use sql to save person
 
-        self.bigest_system_group_id += 1
-        group = (self.bigest_system_group_id , *group)
+        try:
+            system_groups.add_group(*group)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
 
-        self.values.append(group)
-
-    
     def edit(self, tree):
         if self.selected is None:
             return
 
-        vals = tree.item(self.selected, "values")
-
-        group = open_form(self.root,"Edit System group", [
-            ("parent_group_id", "Parent group id", int),
+        values = tree.item(self.selected, "values")
+        group = open_form(self.root, "Edit System Group", [
+            ("parent_group_id", "Parent group ID (optional)", int),
             ("name", "Name", str),
             ("region", "Region", str)
         ], {
-            "parent_group_id": vals[1],
-            "name": vals[2],
-            "region": vals[3]
+            "parent_group_id": values[1],
+            "name": values[2],
+            "region": values[3]
         })
-        if(group is None):
+        if group is None:
             return
 
-        tree.item(self.selected, values=(int(vals[0]), *group))  
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values[i] = (int(vals[0]), *group) 
-                break
-        #use sql to save person        
+        try:
+            system_groups.update_group(self.selected, *group)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+            return
+
+        tree.item(self.selected, values=(self.selected, *group))
 
     def delete(self):
         if self.selected is None:
@@ -62,18 +55,16 @@ class System_group_module(Module):
 
         if not messagebox.askyesno(
             "Confirm delete",
-            "Do you really want to delete this group?"
+            "Do you really want to delete this system group?"
         ):
             return
 
-        #ADD SQL
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values.remove(self.values[i])
-                break
-        
-        self.selected = None   
+        try:
+            system_groups.delete_group(self.selected)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+        else:
+            self.selected = None
 
     def load(self):
-        #sql
-        return self.values
+        return system_groups.list_groups()

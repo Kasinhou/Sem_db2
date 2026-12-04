@@ -68,7 +68,7 @@ def open_form(root, title, fields, initial=None):
         ...
     ]
 
-    Supported types: str, int, float, date, datetime, "file"
+    Supported types: str, int, float, date, datetime, "optional_datetime", "file"
 
     Date formats:
         YYYY-MM-DD
@@ -97,7 +97,7 @@ def open_form(root, title, fields, initial=None):
 
         time_entry = None
 
-        if data_type is datetime:
+        if data_type is datetime or data_type == "optional_datetime":
             frame = ttk.Frame(window)
             frame.grid(row=i, column=1, padx=10, pady=8)
 
@@ -108,7 +108,10 @@ def open_form(root, title, fields, initial=None):
 
             time_entry = ttk.Entry(frame, width=10)
             time_entry.grid(row=0, column=1)
-            time_entry.insert(0, "00:00:00")
+            time_entry.insert(
+                0,
+                "" if data_type == "optional_datetime" else "00:00:00"
+            )
 
         elif data_type is date:
             entry = DateEntry(
@@ -145,7 +148,7 @@ def open_form(root, title, fields, initial=None):
         value = initial.get(name)
 
         if value is not None:
-            if data_type is datetime:
+            if data_type is datetime or data_type == "optional_datetime":
                 if isinstance(value, str):
                     value = datetime.fromisoformat(value)
                 elif not isinstance(value, datetime):
@@ -184,7 +187,7 @@ def open_form(root, title, fields, initial=None):
         try:
             for name, (entry, data_type, time_entry) in entries.items():
 
-                if data_type is datetime:
+                if data_type is datetime or data_type == "optional_datetime":
                     time_value = time_entry.get().strip()
 
                     if not time_value:
