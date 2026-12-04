@@ -1,82 +1,97 @@
+from tkinter import messagebox
+
+import src.attachments as attachments
 from ui.modules.module import Module
 from ui.reusable_ui_elements import open_form
-import tkinter as tk
-from tkinter import ttk, messagebox
+
 
 class Attachment_module(Module):
     def __init__(self, root, case_file_module):
         super().__init__(root)
         self.case_file_module = case_file_module
-        #entity_id = case_id ?
-        self.des = ["attachment_id", "entity_type", "entity_id", "attachment_type", "file_content", "uploaded_by"]
-        self.bigest_attachment_id = 0
-    
+        self.des = [
+            "attachment_id",
+            "entity_type",
+            "entity_id",
+            "attachment_type",
+            "file_size_bytes",
+            "uploaded_by",
+        ]
+
     def add(self):
-        if self.case_file_module.selected is None:
+        if not self.case_file_module.selected:
             return
-    
-        attachment = open_form(self.root,"Add Attachment", [
-            ("entity_type", "Entity type", str),
-            ("attachment_type", "Attachment type", str),
-            ("file_content", "File content", "file")
+
+        case_id, uploaded_by = self.case_file_module.selected
+        record = open_form(self.root, "Add Case File Attachment", [
+            ("attachment_type", "Type (PHOTO / INVOICE_SCAN / RECORDING / DOCUMENT)", str),
+            ("file_content", "File", "file"),
         ])
-        if(attachment is None):
+        if record is None:
             return
-        #use sql
-        self.bigest_attachment_id += 1
-        self.values.append((self.bigest_attachment_id, attachment[0], self.case_file_module.selected[0], *attachment[1:], self.case_file_module.selected[1]))
-    
-    def edit(self,tree):
+        attachment_type, file_path = record
+        if not file_path:
+            messagebox.showwarning(
+                "Missing file", "Select a file to attach.", parent=self.root
+            )
+            return
+
+        try:
+            attachments.add_case_attachment(
+                int(case_id), int(uploaded_by), attachment_type, file_path
+            )
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+
+    def edit(self, tree):
         if self.selected is None:
             return
-    
+
         vals = tree.item(self.selected, "values")
-        "operator_id","system_group_id","username","role","hire_date","personal_id_number"
-        attachment = open_form(self.root,"Edit Attachment", [
-            ("entity_type", "Entity type", str),
-            ("attachment_type", "Attachment type", str),
-            ("file_content", "File content", "file")
+        record = open_form(self.root, "Edit Case File Attachment", [
+            ("attachment_type", "Type (PHOTO / INVOICE_SCAN / RECORDING / DOCUMENT)", str),
+            ("file_content", "Replace file (optional)", "file"),
         ], {
-            "entity_type": vals[1],
             "attachment_type": vals[3],
-            "file_content": vals[4]
         })
-        if(attachment is None):
+        if record is None:
             return
-    
-        tree.item(self.selected, values=(self.selected, attachment[0], vals[2], *attachment[1:], vals[5]))  
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values[i] = (self.selected, attachment[0], vals[2], *attachment[1:], vals[5])
-                break
-        #use sql to save operator      
-    
+
+        attachment_type, file_path = record
+        try:
+            attachments.update_case_attachment(
+                int(self.selected), attachment_type, file_path
+            )
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+
     def delete(self):
         if self.selected is None:
             return
-    
+
         if not messagebox.askyesno(
             "Confirm delete",
-            "Do you really want to delete this Attachment?"
+            "Do you really want to delete this attachment?",
+            parent=self.root,
         ):
             return
-    
-        #ADD SQL
-        for i in range(len(self.values)):
-            if self.values[i][0] == self.selected:
-                self.values.remove(self.values[i])
-                break
-    
-        self.selected = None    
-    
-    def load(self):
-        #add sql
-        res = []
 
-        if self.case_file_module.selected is None:
-            return res
+        try:
+            attachments.delete_case_attachment(int(self.selected))
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
         else:
-            for value in self.values:
-                if value[2] == self.case_file_module.selected[0]:
-                    res.append(value)
-        return res
+            self.selected = None
+
+    def load(self):
+        if not self.case_file_module.selected:
+            return []
+
+        case_id, _created_by = self.case_file_module.selected
+        try:
+            rows = attachments.list_case_attachments(int(case_id))
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return []
+
+        return [tuple("" if value is None else value for value in row) for row in rows]

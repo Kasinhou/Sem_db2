@@ -190,11 +190,18 @@ class People_menu:
                 button.config(state="disabled")
 
     def update_view_table(self):
+        self.action_buttons[0].config(
+            text="Manage Phone Numbers" if self.current_view == 1 else "Edit"
+        )
         update_table_columns(self.tree, self.modules[self.current_view].des)
         self.load_data()
         self.update_ui_state()
 
     def edit_data(self):
+        if self.current_view == 1:
+            self.contact_module.manage_phone_numbers(self.update_view_table)
+            return
+
         self.modules[self.current_view].edit(self.tree)
 
     def delete_data(self):

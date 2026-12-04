@@ -24,9 +24,8 @@ create or replace package body package_operator as
         v_cur sys_refcursor;
     begin
         open v_cur for
-        select o.person_id, o.system_group_id, pd.rod_cislo, o.username, o.role, o.active
+        select o.person_id, o.system_group_id, o.username, o.role, o.active
         from operator o
-                 join personal_data pd on pd.person_id = o.person_id
         order by o.person_id;
         return v_cur;
     end list_operators;
