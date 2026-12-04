@@ -1,5 +1,4 @@
 # Generator testovacich dat
-#
 #   python database/generator/generate_data.py zmaze data v tabulkach a nahra nove
 #   python database/generator/generate_data.py --dry-run len vygeneruje a vypise pocty
 
@@ -16,7 +15,7 @@ from faker import Faker
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-# pocty riadkov - podla potreby upravit
+# pocty riadkov - todo upr\vit cisla?
 N_OPERATORS = 150
 N_CONTACTS = 2850
 N_UNITS = 300
@@ -26,7 +25,7 @@ N_CASE_NOTES = 40000
 N_FAULT_REPORTS = 3000
 
 SEED = 42
-DATE_FROM = datetime(2025, 1, 1)
+DATE_FROM = datetime(2010, 1, 1)
 DATE_TO = datetime(2026, 11, 30)
 BATCH_SIZE = 5000
 
@@ -57,7 +56,7 @@ random.seed(SEED)
 
 
 def ascii_text(text):
-    # bez diakritiky, aby sa mena zmestili do varchar2 (bajtova dlzka)
+    # bez diakritiky, aby sa mena zmestili do varchar2
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
 
 
@@ -66,12 +65,12 @@ def random_date(start=DATE_FROM, end=DATE_TO):
 
 
 def random_gps():
-    # priblizne uzemie Slovenska
+    # cca Slovensko
     return round(random.uniform(47.8, 49.5), 6), round(random.uniform(17.0, 22.5), 6)
 
 
+# format YYMMDD/XXXX, cele cislo delitelne 11, zeny maju k mesiacu +50
 def make_rod_cislo(female, used):
-    # format YYMMDD/XXXX, cele cislo delitelne 11, zeny maju k mesiacu +50
     birth = fake.date_of_birth(minimum_age=18, maximum_age=70)
     month = birth.month + (50 if female else 0)
     while True:
@@ -83,13 +82,12 @@ def make_rod_cislo(female, used):
             used.add(rod_cislo)
             return rod_cislo
 
-
 def generate():
     data = {}
 
     data["unit_type"] = [(i, code, name) for i, (code, name) in enumerate(UNIT_TYPES, start=1)]
 
-    # 1 = koren, 2..9 = kraje
+    # 1 = koren, 2-9 = kraje
     groups = [(1, None, "Zachranny system SR", "Slovensko")]
     groups += [(i, 1, f"Krajske stredisko {region}", region) for i, region in enumerate(REGIONS, start=2)]
     data["system_group"] = groups
@@ -191,7 +189,6 @@ def generate():
 
     return data
 
-
 def load_to_db(data):
     import oracledb
     import src.db as db
@@ -260,7 +257,7 @@ def load_to_db(data):
                data["fault_report"], [N, N, N, 20, TS, TS])
         conn.commit()
 
-        # sekvencie za najvyssie ID, aby GUI mohlo pridavat dalsie zaznamy
+        # sekvencie za najvyssie id
         for sequence, table, key in [("seq_person", "personal_data", "person_id"),
                                      ("seq_unit_type", "unit_type", "unit_type_id"),
                                      ("seq_system_group", "system_group", "system_group_id"),
@@ -289,7 +286,6 @@ def main():
         return
     load_to_db(data)
     print("Hotovo.")
-
 
 if __name__ == "__main__":
     main()

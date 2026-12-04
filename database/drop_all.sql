@@ -1,5 +1,4 @@
--- zmazanie vsetkych objektov projektu
--- objekty, ktore neexistuju, sa preskocia, takze sa da spustit aj nad ciastocne nainstalovanou DB
+-- zmazanie vsetkych objektov projektu, aj nad ciastocne plnou db
 
 declare
     procedure drop_object(p_sql varchar2) is
