@@ -9,6 +9,11 @@ create or replace type t_gps_position as object (
     constructor function t_gps_position(lat number, lon number)
         return self as result,
 
+    -- vzdialenost k inej pozicii v km
+    member function distance_km(p_other t_gps_position) return number,
+
+    member function to_string return varchar2,
+
     -- metoda na triedenie
     map member function sort_key return number
 );
@@ -107,6 +112,7 @@ create table case_file (
     opened_at timestamp not null,
     closed_at timestamp,
     weather_snapshot clob,
+    incident_location t_gps_position,
     constraint pk_case_file primary key (case_id),
     constraint fk_case_operator
         foreign key (created_by) references operator (person_id)

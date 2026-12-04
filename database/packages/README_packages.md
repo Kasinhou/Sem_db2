@@ -4,11 +4,10 @@ Python (`src/`) no longer sends SQL directly; it only calls these procedures and
 
 PL/SQL packages:
 
-* Phone calls (`call_record`)
-* Cases (`case`)
+* Phone calls (`package_call_record`)
 * Errors (`package_errors`) - a single package containing public constants
-* Operators (`operator`)
-* Persons (`person`)
+* Operators (`package_operator`)
+* Persons (`package_person`)
 
 ## Deployment order:
-You must create `pkg_errors` (the specification) before compiling the packages that reference it.
+You must create `package_errors` before compiling `t_person` and the packages that reference it.

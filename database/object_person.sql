@@ -30,11 +30,24 @@ create or replace type body t_person as
     return number
     is
         dat_narodenia date;
+        v_year number;
+        v_month number;
     begin
+        v_year := to_number(substr(self.rod_cislo, 1, 2));
+        if v_year <= to_number(to_char(sysdate, 'YY')) then
+            v_year := 2000 + v_year;
+        else
+            v_year := 1900 + v_year;
+        end if;
+
+        -- month for women
+        v_month := mod(to_number(substr(self.rod_cislo, 3, 2)), 50);
+        if v_month > 20 then
+            v_month := v_month - 20;
+        end if;
+
         dat_narodenia := to_date(
-            '19' || substr(self.rod_cislo, 1, 2) || '.' || 
-            mod(substr(self.rod_cislo, 3, 2), 50) || '.' || 
-            substr(self.rod_cislo, 5, 2),
+            v_year || '.' || v_month || '.' || substr(self.rod_cislo, 5, 2),
             'YYYY.MM.DD'
         );
         

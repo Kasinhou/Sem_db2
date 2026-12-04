@@ -2,3 +2,4 @@ oracledb
 customtkinter
 python-dotenv
 tkcalendar
+faker
