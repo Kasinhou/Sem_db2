@@ -81,6 +81,7 @@ class Fault_report_module(Module):
             self.selected = None
 
     def load(self):
+        self.total = None
         try:
             reported_by = self.operator_module.selected or None
             rows = fault_reports.list_fault_reports(reported_by, ROW_LIMIT)

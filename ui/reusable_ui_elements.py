@@ -275,6 +275,13 @@ FILE_SIGNATURES = [
     (b"PK\x03\x04", ".zip"),
 ]
 
+# docx / xlsx / pptx su tiez zip, rozlisia sa podla priecinka vo vnutri
+OFFICE_FOLDERS = [
+    (b"word/", ".docx"),
+    (b"xl/", ".xlsx"),
+    (b"ppt/", ".pptx"),
+]
+
 
 def open_file_content(content, name):
     """
@@ -289,6 +296,15 @@ def open_file_content(content, name):
         (ext for signature, ext in FILE_SIGNATURES if content.startswith(signature)),
         ".bin"
     )
+    if extension == ".zip":
+        extension = next(
+            (ext for folder, ext in OFFICE_FOLDERS if folder in content),
+            ".zip"
+        )
     path = Path(tempfile.gettempdir()) / f"{name}{extension}"
-    path.write_bytes(content)
-    os.startfile(path)
+    # subor moze byt este otvoreny v inom programe, alebo pripona nema priradeny program
+    try:
+        path.write_bytes(content)
+        os.startfile(path)
+    except OSError as exc:
+        messagebox.showerror("Cannot open file", f"{path}\n\n{exc}")

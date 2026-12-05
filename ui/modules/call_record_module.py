@@ -91,6 +91,7 @@ class Call_record_module(Module):
 
     # s vybranym operatorom (Report menu) len jeho hovory, inak vsetky
     def load(self):
+        self.total = None
         try:
             operator_id = self.operator_module.selected or None
             rows = call_records.list_calls(operator_id, ROW_LIMIT)
