@@ -121,8 +121,6 @@ class Application:
 
         Call_record_menu(self.current_menu, self.call_record_module, self.operator_module)
 
-
-
 if __name__ == "__main__":
     root = tk.Tk()
     app = Application(root)

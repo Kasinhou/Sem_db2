@@ -1,11 +1,11 @@
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from ui.reusable_ui_elements import setup_table, update_table_columns
 
 class System_group_menu:
     def __init__(self, root, group_module, unit_module, unit_type_module):
         self.root = root
-        self.current_view = 0 #0 - system_groups, 1 - units, 2 - unit_types;
+        self.current_view = 0 #0 - system_groups, 1 - units, 2 - unit_types, 3 - unit fault summary;
         
         self.system_group_module = group_module
         self.unit_module = unit_module
@@ -62,11 +62,17 @@ class System_group_menu:
             command=self.show_units
         ).pack(side="left", padx=(0, 10))
 
+        self.unit_fault_summary_button = ttk.Button(
+            top_buttons,
+            text="Get Unit Fault Summary",
+            command=self.show_unit_fault_summary
+        )
+
         ttk.Button(
             top_buttons,
             text="Get Unit_types",
             command=lambda: (setattr(self, "current_view", 2), self.update_view_table())
-        ).pack(side="left")
+        ).pack(side="left", padx=(0, 10))
 
         self.action_buttons = []
         # Table
@@ -110,16 +116,28 @@ class System_group_menu:
         self.current_view = 1
         self.update_view_table()
 
+    def show_unit_fault_summary(self):
+        try:
+            rows = self.unit_module.load_fault_summary()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self.current_view = 3
+        self.update_view_table(rows)
+
     def add_unit_for_selected_group(self):
         self.unit_module.group_filter = self.system_group_module.selected
         self.unit_module.add()
         self.current_view = 1
         self.update_view_table()
 
-    def load_data(self):        
+    def load_data(self, rows=None):
         self.tree.delete(*self.tree.get_children())
-               
-        for row in self.modules[self.current_view].load():
+        if rows is None:
+            rows = self.modules[self.current_view].load()
+
+        for row in rows:
             self.tree.insert("", "end", iid=row[0], values=row)
         
         for module in self.modules:
@@ -154,7 +172,7 @@ class System_group_menu:
                 button.config(state="disabled")
    
     
-    def update_view_table(self):
+    def update_view_table(self, rows=None):
         if self.current_view == 0:
             self.action_buttons[2].pack(side="left", padx=5)
         else:
@@ -163,8 +181,19 @@ class System_group_menu:
             self.action_buttons[3].pack(side="left", padx=5)
         else:
             self.action_buttons[3].pack_forget()
-        update_table_columns(self.tree, self.modules[self.current_view].des)
-        self.load_data()    
+        if self.current_view in (1, 3):
+            self.unit_fault_summary_button.pack(side="left", padx=(0, 10))
+        else:
+            self.unit_fault_summary_button.pack_forget()
+
+        columns = (
+            ["unit_id", "status", "unit_type", "system_group",
+             "fault_count", "resolved_faults", "avg_resolution_duration_hours"]
+            if self.current_view == 3
+            else self.modules[self.current_view].des
+        )
+        update_table_columns(self.tree, columns)
+        self.load_data(rows)
 
     def edit_data(self):
         self.modules[self.current_view].edit(self.tree)

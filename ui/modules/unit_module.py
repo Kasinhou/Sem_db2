@@ -310,3 +310,6 @@ class Unit_module(Module):
 
     def load(self):
         return units.list_units(self.group_filter)
+
+    def load_fault_summary(self):
+        return units.list_unit_fault_summary(self.group_filter)
