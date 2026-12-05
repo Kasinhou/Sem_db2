@@ -58,3 +58,24 @@ def most_used_equipment():
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def weather_analysis(analysis_type):
+    report_functions = {
+        "condition": "package_reports.weather_condition_distribution",
+        "temperature": "package_reports.temperature_range_distribution",
+        "wind": "package_reports.wind_range_distribution",
+    }
+    if analysis_type not in report_functions:
+        raise ValueError("analysis_type must be condition, temperature, or wind")
+
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                report_functions[analysis_type],
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

@@ -5,6 +5,9 @@ create or replace package package_reports as
     ) return sys_refcursor;
     function yearly_regional_call_load return sys_refcursor;
     function most_used_equipment return sys_refcursor;
+    function weather_condition_distribution return sys_refcursor;
+    function temperature_range_distribution return sys_refcursor;
+    function wind_range_distribution return sys_refcursor;
 end package_reports;
 /
 
@@ -114,5 +117,88 @@ create or replace package body package_reports as
             ORDER BY ut.name, usage_count DESC;
         return v_cur;
     end most_used_equipment;
+
+    function weather_condition_distribution return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select jt.weather_condition,
+                   count(*) as case_count
+            from case_file f,
+                 json_table(
+                     f.weather_snapshot,
+                     '$.condition[*]'
+                     columns (
+                         weather_condition varchar2(50) path '$'
+                     )
+                 ) jt
+            group by jt.weather_condition
+            order by case_count desc;
+        return v_cur;
+    end weather_condition_distribution;
+
+    function temperature_range_distribution return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select
+                case
+                    when jt.temp_c < 0 then 'Under 0 °C'
+                    when jt.temp_c < 10 then '0 - 10 °C'
+                    when jt.temp_c < 20 then '10 - 20 °C'
+                    when jt.temp_c < 30 then '20 - 30 °C'
+                    else 'Over 30 °C'
+                end as temperature_range,
+                count(*) as case_count
+            from case_file f,
+                 json_table(
+                     f.weather_snapshot,
+                     '$'
+                     columns (
+                         temp_c number path '$.temp_c'
+                     )
+                 ) jt
+            group by
+                case
+                    when jt.temp_c < 0 then 'Under 0 °C'
+                    when jt.temp_c < 10 then '0 - 10 °C'
+                    when jt.temp_c < 20 then '10 - 20 °C'
+                    when jt.temp_c < 30 then '20 - 30 °C'
+                    else 'Over 30 °C'
+                end
+            order by min(jt.temp_c);
+        return v_cur;
+    end temperature_range_distribution;
+
+    function wind_range_distribution return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select
+                case
+                    when jt.wind_kmh < 10 then '0 - 10 km/h'
+                    when jt.wind_kmh < 30 then '10 - 30 km/h'
+                    when jt.wind_kmh < 50 then '30 - 50 km/h'
+                    else 'Over 50 km/h'
+                end as wind_range,
+                count(*) as case_count
+            from case_file f,
+                 json_table(
+                     f.weather_snapshot,
+                     '$'
+                     columns (
+                         wind_kmh number path '$.wind_kmh'
+                     )
+                 ) jt
+            group by
+                case
+                    when jt.wind_kmh < 10 then '0 - 10 km/h'
+                    when jt.wind_kmh < 30 then '10 - 30 km/h'
+                    when jt.wind_kmh < 50 then '30 - 50 km/h'
+                    else 'Over 50 km/h'
+                end
+            order by min(jt.wind_kmh);
+        return v_cur;
+    end wind_range_distribution;
 end package_reports;
 /
