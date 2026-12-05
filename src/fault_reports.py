@@ -3,18 +3,24 @@ import oracledb
 import src.db as db
 
 
-def list_fault_reports(reported_by=None):
+def list_fault_reports(reported_by=None, limit=100):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_fault_report.list_fault_reports",
                 oracledb.DB_TYPE_CURSOR,
-                [reported_by],
+                [reported_by, limit],
             )
             try:
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def count_fault_reports(reported_by=None):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            return cur.callfunc("package_fault_report.count_fault_reports", int, [reported_by])
 
 
 def add_fault_report(reported_by, unit_id, status, reported_at, resolved_at):

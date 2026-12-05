@@ -1,6 +1,6 @@
 from tkinter import ttk
 
-from ui.reusable_ui_elements import setup_table, update_table_columns
+from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_count
 
 class System_group_menu:
     def __init__(self, root, group_module, unit_module, unit_type_module):
@@ -119,8 +119,11 @@ class System_group_menu:
     def load_data(self):        
         self.tree.delete(*self.tree.get_children())
                
-        for row in self.modules[self.current_view].load():
+        module = self.modules[self.current_view]
+        rows = module.load()
+        for row in rows:
             self.tree.insert("", "end", iid=row[0], values=row)
+        show_row_count(self.tree, len(rows), module.total)
         
         for module in self.modules:
             module.selected = None

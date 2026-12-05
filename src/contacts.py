@@ -5,23 +5,21 @@ import oracledb
 import src.db as db
 
 
-def list_contacts():
+# (person_id, "cislo1, cislo2") - cisla spaja uz PL/SQL
+def list_contacts(limit=100):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            ref = cur.callfunc("package_contact.list_contacts", oracledb.DB_TYPE_CURSOR)
+            ref = cur.callfunc("package_contact.list_contacts", oracledb.DB_TYPE_CURSOR, [limit])
             try:
-                phones_by_contact = {}
-                for person_id, phone_number in ref.fetchall():
-                    phones = phones_by_contact.setdefault(person_id, [])
-                    if phone_number is not None:
-                        phones.append(phone_number)
-
-                return [
-                    (person_id, ", ".join(phone_numbers))
-                    for person_id, phone_numbers in phones_by_contact.items()
-                ]
+                return [(person_id, phones or "") for person_id, phones in ref.fetchall()]
             finally:
                 ref.close()
+
+
+def count_contacts():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            return cur.callfunc("package_contact.count_contacts", int)
 
 
 def add_contact(person_id, phone_number):

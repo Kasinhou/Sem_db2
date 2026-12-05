@@ -10,6 +10,10 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
+# CLOB stlpce sa nacitaju rovno ako str v jednej davke
+# (inak sa kazdy CLOB cita samostatnym dotazom na server - pri tisicoch riadkov velmi pomale)
+oracledb.defaults.fetch_lobs = False
+
 # Vytvori a vrati nove spojenie na Oracle databazu
 def get_connection():
     user = os.getenv("ORACLE_USER")

@@ -1,5 +1,6 @@
 create or replace package package_case_file as
-    function list_case_files(p_created_by number default null) return sys_refcursor;
+    function list_case_files(p_created_by number default null, p_limit number default 100) return sys_refcursor;
+    function count_case_files(p_created_by number default null) return number;
 
     procedure add_case_file(
         p_created_by number,
@@ -22,16 +23,28 @@ end package_case_file;
 /
 
 create or replace package body package_case_file as
-    function list_case_files(p_created_by number default null) return sys_refcursor is
+    function list_case_files(p_created_by number default null, p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
             select case_id, created_by, status, opened_at, closed_at, weather_snapshot
             from case_file
             where p_created_by is null or created_by = p_created_by
-            order by opened_at desc, case_id desc;
+            order by opened_at desc, case_id desc
+            fetch first p_limit rows only;
         return v_cur;
     end list_case_files;
+
+    -- pocet pripadov s rovnakym filtrom ako list_case_files
+    function count_case_files(p_created_by number default null) return number is
+        v_count number;
+    begin
+        select count(*)
+        into v_count
+        from case_file
+        where p_created_by is null or created_by = p_created_by;
+        return v_count;
+    end count_case_files;
 
     procedure add_case_file(
         p_created_by number,
