@@ -2,7 +2,7 @@ from tkinter import messagebox
 
 import src.attachments as attachments
 from ui.modules.module import Module
-from ui.reusable_ui_elements import open_form
+from ui.reusable_ui_elements import open_form, open_file_content
 
 
 class Attachment_module(Module):
@@ -64,6 +64,17 @@ class Attachment_module(Module):
             )
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
+
+    def open_file(self):
+        if self.selected is None:
+            return
+
+        try:
+            content = attachments.get_file(int(self.selected))
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+        open_file_content(content, f"attachment_{self.selected}")
 
     def delete(self):
         if self.selected is None:

@@ -106,8 +106,7 @@ def _call_unit_procedure(procedure, unit_id, unit_type_id, system_group_id,
 
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            photo = cur.var(oracledb.DB_TYPE_BLOB)
-            photo.setvalue(0, photo_data)
+            photo = db.make_blob(cur, photo_data)
             parameters = [
                 unit_type_id,
                 system_group_id,
@@ -146,6 +145,11 @@ def update_unit(unit_id, unit_type_id, system_group_id, status,
         position,
         photo_path
     )
+
+
+# obsah fotky ako bytes, None ak jednotka fotku nema
+def get_photo(unit_id):
+    return db.call_blob_function("package_unit.get_photo", [unit_id])
 
 
 def list_equipment(unit_id):

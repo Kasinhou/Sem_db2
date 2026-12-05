@@ -28,6 +28,7 @@ create or replace package package_unit as
     );
     procedure delete_equipment(p_unit_id number, p_equipment_item varchar2);
     procedure delete_unit(p_unit_id number);
+    function get_photo(p_unit_id number) return blob;
 end package_unit;
 /
 
@@ -356,6 +357,25 @@ create or replace package body package_unit as
                 'Cannot delete unit ' || p_unit_id || ', it has related records'
             );
     end delete_unit;
+
+
+    -- fotka jednotky, null ak jednotka fotku nema
+    function get_photo(p_unit_id number) return blob is
+        v_photo blob;
+    begin
+        select photo
+        into v_photo
+        from unit
+        where unit_id = p_unit_id;
+
+        return v_photo;
+    exception
+        when no_data_found then
+            package_errors.raise_app_error(
+                package_errors.c_err_not_found,
+                'Unit ' || p_unit_id || ' does not exist'
+            );
+    end get_photo;
 
 end package_unit;
 /
