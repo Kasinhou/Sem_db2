@@ -13,6 +13,7 @@ declare
     end;
 begin
     -- balicky
+    drop_object('drop package package_reports');
     drop_object('drop package package_attachment');
     drop_object('drop package package_fault_report');
     drop_object('drop package package_case_note');

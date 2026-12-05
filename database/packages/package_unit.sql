@@ -1,8 +1,5 @@
 create or replace package package_unit as
     function list_units(p_system_group_id number default null) return sys_refcursor;
-    function list_unit_fault_summary(
-        p_system_group_id number default null
-    ) return sys_refcursor;
     procedure add_unit(
         p_unit_type_id number,
         p_system_group_id number,
@@ -81,41 +78,6 @@ create or replace package body package_unit as
             order by u.unit_id;
         return v_cur;
     end list_units;
-
-    function list_unit_fault_summary(
-        p_system_group_id number default null
-    ) return sys_refcursor is
-        v_cur sys_refcursor;
-    begin
-        open v_cur for
-            select u.unit_id,
-                   u.status,
-                   ut.name as unit_type,
-                   sg.name as system_group,
-                   count(f.fault_id) as fault_count,
-                   count(case when f.resolved_at is not null then 1 end) as resolved_faults,
-                   round(avg(case
-                       when f.resolved_at is not null then
-                           extract(day from (
-                               f.resolved_at - f.reported_at
-                           )) * 24
-                           + extract(hour from (
-                               f.resolved_at - f.reported_at
-                           ))
-                           + extract(minute from (
-                               f.resolved_at - f.reported_at
-                           )) / 60
-                   end), 2) as avg_resolution_duration_hours
-            from unit u
-            join unit_type ut on u.unit_type_id = ut.unit_type_id
-            join system_group sg on u.system_group_id = sg.system_group_id
-            left join fault_report f on u.unit_id = f.unit_id
-            where p_system_group_id is null
-               or u.system_group_id = p_system_group_id
-            group by u.unit_id, u.status, ut.name, sg.name
-            order by avg_resolution_duration_hours desc, fault_count desc;
-        return v_cur;
-    end list_unit_fault_summary;
 
     function list_equipment(p_unit_id number) return sys_refcursor is
         v_cur sys_refcursor;

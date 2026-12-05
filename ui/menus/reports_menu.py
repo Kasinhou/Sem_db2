@@ -1,13 +1,12 @@
 from tkinter import messagebox, simpledialog, ttk
 
-import src.operators as operators
+import src.reports as reports
 from ui.reusable_ui_elements import setup_table, update_table_columns
 
 
 class Reports_menu:
-    def __init__(self, root, unit_module):
+    def __init__(self, root):
         self.root = root
-        self.unit_module = unit_module
         self.create()
 
     def create(self):
@@ -35,6 +34,12 @@ class Reports_menu:
             command=self.show_unit_fault_summary
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Yearly Regional Call Load",
+            command=self.show_yearly_regional_call_load
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -52,7 +57,7 @@ class Reports_menu:
             return
 
         try:
-            rows = operators.rank_operators_by_calls(rank_limit)
+            rows = reports.rank_operators_by_calls(rank_limit)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -64,7 +69,7 @@ class Reports_menu:
 
     def show_unit_fault_summary(self):
         try:
-            rows = self.unit_module.load_fault_summary()
+            rows = reports.unit_fault_summary()
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -78,6 +83,24 @@ class Reports_menu:
                 "Fault Count",
                 "Resolved Faults",
                 "Average Resolution Duration (hours)"
+            ],
+            rows
+        )
+
+    def show_yearly_regional_call_load(self):
+        try:
+            rows = reports.yearly_regional_call_load()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            [
+                "Year",
+                "System Group ID",
+                "Region",
+                "Total Calls",
+                "Call Share (%)"
             ],
             rows
         )

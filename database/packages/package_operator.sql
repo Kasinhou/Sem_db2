@@ -1,7 +1,6 @@
 -- package_operator
 create or replace package package_operator as
     function  list_operators return sys_refcursor;
-    function  rank_operators_by_calls(p_rank_limit number) return sys_refcursor;
 
     -- operator preberá person_id z personal_data (ISA)
     procedure add_operator(p_person_id number, p_system_group_id number, p_username varchar2,
@@ -30,30 +29,6 @@ create or replace package body package_operator as
         order by o.person_id;
         return v_cur;
     end list_operators;
-
-    function rank_operators_by_calls(p_rank_limit number) return sys_refcursor is
-        v_cur sys_refcursor;
-    begin
-        open v_cur for
-            select dr, person_id, username, handled_calls
-            from (
-                select
-                    o.person_id,
-                    o.username,
-                    count(c.call_id) as handled_calls,
-                    dense_rank() over (
-                        order by count(c.call_id) desc
-                    ) as dr
-                from operator o
-                left join call_record c on o.person_id = c.operator_id                
-                WHERE lower(c.status) = 'completed'
-                group by o.person_id, o.username
-            )
-            where dr <= p_rank_limit
-            order by handled_calls desc, username;
-        return v_cur;
-    end rank_operators_by_calls;
-
 
 --  procedure add_operator
     procedure add_operator(p_person_id number, p_system_group_id number, p_username varchar2,

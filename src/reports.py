@@ -1,0 +1,47 @@
+import oracledb
+
+import src.db as db
+
+
+def rank_operators_by_calls(rank_limit):
+    if rank_limit < 1:
+        raise ValueError("rank_limit must be at least 1")
+
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.rank_operators_by_calls",
+                oracledb.DB_TYPE_CURSOR,
+                [rank_limit],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+def unit_fault_summary(system_group_id=None):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.unit_fault_summary",
+                oracledb.DB_TYPE_CURSOR,
+                [system_group_id],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+def yearly_regional_call_load():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.yearly_regional_call_load",
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

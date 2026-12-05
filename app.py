@@ -124,7 +124,7 @@ class Application:
         self.current_menu = ttk.Frame(self.content_frame)
         self.current_menu.pack(fill="both", expand=True)
 
-        Reports_menu(self.current_menu, self.unit_module)
+        Reports_menu(self.current_menu)
 
     def show_call_record_menu(self):
         self.clear_menu()

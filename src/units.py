@@ -99,20 +99,6 @@ def list_units(system_group_id=None):
                 ref.close()
 
 
-def list_unit_fault_summary(system_group_id=None):
-    with db.get_connection() as conn:
-        with conn.cursor() as cur:
-            ref = cur.callfunc(
-                "package_unit.list_unit_fault_summary",
-                oracledb.DB_TYPE_CURSOR,
-                [system_group_id]
-            )
-            try:
-                return ref.fetchall()
-            finally:
-                ref.close()
-
-
 def _call_unit_procedure(procedure, unit_id, unit_type_id, system_group_id,
                          status, position, photo_path):
     latitude, longitude, recorded_at = _position_parameters(position)
