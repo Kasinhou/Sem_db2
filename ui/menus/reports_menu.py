@@ -118,7 +118,7 @@ class Reports_menu:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
-        self._show_rows(["Equipment", "Usage Count"], rows)
+        self._show_rows(["Unit Type", "Equipment", "Usage Count"], rows)
 
     def _show_rows(self, columns, rows):
         update_table_columns(self.tree, columns)

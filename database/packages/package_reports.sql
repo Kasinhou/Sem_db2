@@ -103,12 +103,15 @@ create or replace package body package_reports as
         v_cur sys_refcursor;
     begin
         open v_cur for
-            select e.column_value as equipment_item,
-                   count(*) as usage_count
-            from unit u
-            cross join table(u.equipment) e
-            group by e.column_value
-            order by usage_count desc, equipment_item;
+            SELECT
+                ut.name AS unit_type,
+                e.column_value AS equipment_item,
+                COUNT(*) AS usage_count
+            FROM unit u
+            JOIN unit_type ut ON u.unit_type_id = ut.unit_type_id
+            CROSS JOIN TABLE(u.equipment) e
+            GROUP BY ut.name, e.column_value
+            ORDER BY ut.name, usage_count DESC;
         return v_cur;
     end most_used_equipment;
 end package_reports;
