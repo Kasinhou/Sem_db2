@@ -5,15 +5,21 @@ import oracledb
 import src.db as db
 
 
-# operator_id = None vrati vsetky hovory
-def list_calls(operator_id=None):
+# operator_id = None vrati vsetky hovory, najviac limit najnovsich
+def list_calls(operator_id=None, limit=100):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            ref = cur.callfunc("package_call_record.list_calls", oracledb.DB_TYPE_CURSOR, [operator_id])
+            ref = cur.callfunc("package_call_record.list_calls", oracledb.DB_TYPE_CURSOR, [operator_id, limit])
             try:
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def count_calls(operator_id=None):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            return cur.callfunc("package_call_record.count_calls", int, [operator_id])
 
 
 def add_call(contact_id, unit_id, operator_id, case_id, call_datetime, duration_seconds, status):

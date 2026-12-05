@@ -1,5 +1,6 @@
 create or replace package package_contact as
-    function list_contacts return sys_refcursor;
+    function list_contacts(p_limit number default 100) return sys_refcursor;
+    function count_contacts return number;
     function list_phone_numbers(p_person_id number) return sys_refcursor;
     procedure add_contact(p_person_id number, p_phone_number varchar2);
     procedure add_phone_number(p_person_id number, p_phone_number varchar2);
@@ -15,16 +16,28 @@ end package_contact;
 
 create or replace package body package_contact as
 
-    function list_contacts return sys_refcursor is
+    -- jeden riadok na kontakt, telefonne cisla spojene ciarkou
+    function list_contacts(p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
-            select c.person_id, p.column_value as phone_number
+            select c.person_id,
+                   (select listagg(p.column_value, ', ') within group (order by p.column_value)
+                    from table(c.phone_numbers) p) as phone_numbers
             from contact c
-            left outer join table(c.phone_numbers) p on 1 = 1
-            order by c.person_id, p.column_value;
+            order by c.person_id
+            fetch first p_limit rows only;
         return v_cur;
     end list_contacts;
+
+    function count_contacts return number is
+        v_count number;
+    begin
+        select count(*)
+        into v_count
+        from contact;
+        return v_count;
+    end count_contacts;
 
     function list_phone_numbers(p_person_id number) return sys_refcursor is
         v_cur sys_refcursor;

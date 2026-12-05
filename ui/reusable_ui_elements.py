@@ -47,11 +47,20 @@ def setup_table(root, description):
     table_frame.rowconfigure(0, weight=1)
     table_frame.columnconfigure(0, weight=1)
 
-    ttk.Label(root, text="Ready").pack(anchor="w", padx=10, pady=5)
+    # popisok pod tabulkou, prepisuje ho show_row_count
+    tree.status_label = ttk.Label(root, text="Ready")
+    tree.status_label.pack(anchor="w", padx=10, pady=5)
 
     update_table_columns(tree, description)
 
     return tree
+
+def show_row_count(tree, shown, total=None):
+    if total is None or total == shown:
+        text = f"{shown} rows"
+    else:
+        text = f"Showing {shown} of {total} rows"
+    tree.status_label.config(text=text)
 
 
 

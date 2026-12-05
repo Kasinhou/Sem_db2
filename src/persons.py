@@ -5,14 +5,20 @@ import oracledb
 import src.db as db
 
 
-def list_persons():
+def list_persons(limit=100):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            ref = cur.callfunc("package_person.list_persons", oracledb.DB_TYPE_CURSOR)
+            ref = cur.callfunc("package_person.list_persons", oracledb.DB_TYPE_CURSOR, [limit])
             try:
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def count_persons():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            return cur.callfunc("package_person.count_persons", int)
 
 
 def add_person(rod_cislo, name, surname):
