@@ -1,8 +1,6 @@
 
-import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, messagebox
 
-import src.operators as operators
 from ui.reusable_ui_elements import setup_table, update_table_columns
 
 class Report_menu:
@@ -37,7 +35,7 @@ class Report_menu:
 
         ttk.Label(
             header,
-            text="Report Manager",
+            text="Data Manager",
             font=("Arial", 18, "bold")
         ).pack(anchor="w")
 
@@ -52,12 +50,6 @@ class Report_menu:
             top_buttons,
             text="Get Operator Infos",
             command=lambda: (setattr(self, "current_view", 0), self.update_view_table())
-        ).pack(side="left", padx=(0, 10))
-
-        ttk.Button(
-            top_buttons,
-            text="Operator Call Ranking",
-            command=self.show_operator_call_ranking
         ).pack(side="left", padx=(0, 10))
 
         button = ttk.Button(
@@ -245,32 +237,4 @@ class Report_menu:
     def delete_data(self):        
         self.modules[self.current_view].delete()
         self.load_data()
-
-    def show_operator_call_ranking(self):
-        rank_limit = simpledialog.askinteger(
-            "Operator Call Ranking",
-            "Show operators through rank:",
-            parent=self.root,
-            initialvalue=10,
-            minvalue=1
-        )
-        if rank_limit is None:
-            return
-
-        try:
-            rows = operators.rank_operators_by_calls(rank_limit)
-        except Exception as exc:
-            messagebox.showerror("Database error", str(exc), parent=self.root)
-            return
-
-        window = tk.Toplevel(self.root)
-        window.title(f"Operator call ranking (top {rank_limit} ranks)")
-        window.geometry("700x450")
-
-        tree = setup_table(
-            window,
-            ["Rank", "Person ID", "Username", "Handled Calls"]
-        )
-        for row in rows:
-            tree.insert("", "end", values=row)
     

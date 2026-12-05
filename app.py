@@ -5,6 +5,7 @@ from tkinter import ttk
 from ui.menus.people_menu import People_menu
 from ui.menus.system_group_menu import System_group_menu
 from ui.menus.report_menu import Report_menu
+from ui.menus.reports_menu import Reports_menu
 from ui.menus.call_record_menu import Call_record_menu
 
 from ui.modules.attachment_module import Attachment_module
@@ -54,8 +55,12 @@ class Application:
             command=self.show_system_group_menu
         )
         self.menu.add_command(
-            label="Report",
+            label="Data Manager",
             command=self.show_report_menu
+        )
+        self.menu.add_command(
+            label="Reports",
+            command=self.show_reports_menu
         )
         self.menu.add_command(
             label="Call Records",
@@ -112,6 +117,14 @@ class Application:
         self.current_menu.pack(fill="both", expand=True)
 
         Report_menu(self.current_menu, self.operator_module, self.call_record_module, self.case_file_module, self.fault_report_module, self.case_unit_ass_module, self.attachment_module, self.case_note_module)
+
+    def show_reports_menu(self):
+        self.clear_menu()
+
+        self.current_menu = ttk.Frame(self.content_frame)
+        self.current_menu.pack(fill="both", expand=True)
+
+        Reports_menu(self.current_menu, self.unit_module)
 
     def show_call_record_menu(self):
         self.clear_menu()
