@@ -1,5 +1,4 @@
-import tkinter as tk
-from tkinter import messagebox, simpledialog, ttk
+from tkinter import messagebox, ttk
 
 import src.reports as reports
 from ui.reusable_ui_elements import setup_table, update_table_columns, open_form
@@ -55,20 +54,20 @@ class Reports_menu:
 
         ttk.Button(
             buttons,
-            text="Average Call Duration (Last Month)",
+            text="Average Call Duration",
             command=self.show_operator_average_call_duration
         ).pack(side="left", padx=(0, 10))
 
         ttk.Button(
             buttons,
-            text="Longest Closed Cases (Top 10)",
+            text="Longest Closed Cases",
             command=self.show_longest_closed_cases
         ).pack(side="left", padx=(0, 10))
 
         ttk.Button(
             buttons,
-            text="Top 5 Units by Calls per Year",
-            command=self.show_top_units_by_calls_per_year
+            text="Top Units per Year",
+            command=self.show_top_units_per_year
         ).pack(side="left", padx=(0, 10))
 
         ttk.Button(
@@ -99,24 +98,38 @@ class Reports_menu:
             command=self.show_busiest_hours
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons2,
+            text="Case Summary",
+            command=self.show_case_summary
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            buttons2,
+            text="File Statistics",
+            command=self.show_file_statistics
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
         )
 
     def show_operator_call_ranking(self):
-        rank_limit = simpledialog.askinteger(
+        params = open_form(
+            self.root,
             "Operator Call Ranking",
-            "Show operators through rank:",
-            parent=self.root,
-            initialvalue=10,
-            minvalue=1
+            [
+                ("rank_limit", "Show operators through rank", int),
+                ("months", "Last months (empty = all)", int),
+            ],
+            {"rank_limit": 10}
         )
-        if rank_limit is None:
+        if params is None:
             return
 
         try:
-            rows = reports.rank_operators_by_calls(rank_limit)
+            rows = reports.rank_operators_by_calls(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -127,8 +140,19 @@ class Reports_menu:
         )
 
     def show_unit_fault_summary(self):
+        params = open_form(
+            self.root,
+            "Unit Fault Summary",
+            [
+                ("system_group_id", "System group ID (empty = all)", int),
+            ],
+            {}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.unit_fault_summary()
+            rows = reports.unit_fault_summary(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -147,88 +171,89 @@ class Reports_menu:
         )
 
     def show_yearly_regional_call_load(self):
+        params = open_form(
+            self.root,
+            "Yearly Regional Call Load",
+            [
+                ("year", "Year (empty = all)", int),
+            ],
+            {}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.yearly_regional_call_load()
+            rows = reports.yearly_regional_call_load(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
         self._show_rows(
-            [
-                "Year",
-                "System Group ID",
-                "Region",
-                "Total Calls",
-                "Call Share (%)"
-            ],
+            ["Year", "System Group ID", "Region", "Total Calls", "Call Share (%)"],
             rows
         )
 
     def show_most_used_equipment(self):
+        params = open_form(
+            self.root,
+            "Most Used Equipment",
+            [
+                ("unit_type", "Unit type (AMB / FIRE / POLICE / RESCUE / AIR, empty = all)", str),
+            ],
+            {}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.most_used_equipment()
+            rows = reports.most_used_equipment(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
-        self._show_rows(["Unit Type", "Equipment", "Usage Count"], rows)
+        self._show_rows(
+            ["Unit Type", "Equipment", "Usage Count"],
+            rows
+        )
 
     def show_weather_analysis(self):
-        dialog = tk.Toplevel(self.root.winfo_toplevel())
-        dialog.title("Analyze Weather")
-        dialog.transient(self.root.winfo_toplevel())
-        dialog.grab_set()
+        params = open_form(
+            self.root,
+            "Analyze Weather",
+            [
+                ("weather_type", "Analyze (CONDITION / TEMPERATURE / WIND)", str),
+                ("step", "Range width (°C or km/h)", int),
+            ],
+            {"weather_type": "CONDITION", "step": 10}
+        )
+        if params is None:
+            return
 
-        ttk.Label(
-            dialog,
-            text="Choose what to analyze:"
-        ).pack(padx=15, pady=(15, 5))
+        try:
+            rows = reports.weather_distribution(*params)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
 
-        analysis = tk.StringVar(value="Weather condition")
-        ttk.Combobox(
-            dialog,
-            textvariable=analysis,
-            values=("Weather condition", "Temperature", "Wind speed"),
-            state="readonly"
-        ).pack(fill="x", padx=15, pady=5)
-
-        def run_analysis():
-            selected = analysis.get()
-            dialog.destroy()
-
-            report_options = {
-                "Weather condition": (
-                    "condition",
-                    ["Weather Condition", "Case Count"]
-                ),
-                "Temperature": (
-                    "temperature",
-                    ["Temperature Range", "Case Count"]
-                ),
-                "Wind speed": (
-                    "wind",
-                    ["Wind Range", "Case Count"]
-                ),
-            }
-            analysis_type, columns = report_options[selected]
-
-            try:
-                rows = reports.weather_analysis(analysis_type)
-            except Exception as exc:
-                messagebox.showerror("Database error", str(exc), parent=self.root)
-                return
-
-            self._show_rows(columns, rows)
-
-        ttk.Button(
-            dialog,
-            text="Analyze",
-            command=run_analysis
-        ).pack(padx=15, pady=(5, 15))
+        self._show_rows(
+            ["Weather", "Case Count"],
+            rows
+        )
 
     def show_operator_average_call_duration(self):
+        params = open_form(
+            self.root,
+            "Average Call Duration",
+            [
+                ("months", "Last months", int),
+            ],
+            {"months": 1}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.operator_average_call_duration_last_month()
+            rows = reports.operator_average_call_duration(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -239,8 +264,19 @@ class Reports_menu:
         )
 
     def show_longest_closed_cases(self):
+        params = open_form(
+            self.root,
+            "Longest Closed Cases",
+            [
+                ("top", "Number of cases", int),
+            ],
+            {"top": 10}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.longest_closed_cases()
+            rows = reports.longest_closed_cases(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -258,21 +294,44 @@ class Reports_menu:
             rows
         )
 
-    def show_top_units_by_calls_per_year(self):
+    def show_top_units_per_year(self):
+        params = open_form(
+            self.root,
+            "Top Units per Year",
+            [
+                ("top", "Units per year", int),
+                ("year", "Year (empty = all)", int),
+            ],
+            {"top": 5}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.top_units_by_calls_per_year()
+            rows = reports.top_units_per_year(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
         self._show_rows(
-            ["Year", "Rank", "Unit ID", "Unit Type", "Total Calls"],
+            ["Year", "Rank", "Unit ID", "Unit Type", "Assignments"],
             rows
         )
 
     def show_call_status_distribution(self):
+        params = open_form(
+            self.root,
+            "Call Status Distribution",
+            [
+                ("months", "Last months (empty = all)", int),
+            ],
+            {}
+        )
+        if params is None:
+            return
+
         try:
-            rows = reports.call_status_distribution()
+            rows = reports.call_status_distribution(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -346,9 +405,8 @@ class Reports_menu:
             "Busiest Hour per Weekday",
             [
                 ("months", "Last months (empty = all)", int),
-                ("top", "Hours per day", int),
             ],
-            {"top": 1}
+            {}
         )
         if params is None:
             return
@@ -360,7 +418,42 @@ class Reports_menu:
             return
 
         self._show_rows(
-            ["Day", "Hour Rank", "Hour", "Call Count", "Share of Day (%)"],
+            ["Day", "Hour", "Call Count"],
+            rows
+        )
+
+    def show_case_summary(self):
+        params = open_form(
+            self.root,
+            "Case Summary",
+            [
+                ("case_id", "Case ID", int),
+            ],
+            {}
+        )
+        if params is None:
+            return
+
+        try:
+            rows = reports.case_summary(*params)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Case ID", "Status", "Opened At", "Closed At", "Calls", "Units", "Notes"],
+            rows
+        )
+
+    def show_file_statistics(self):
+        try:
+            rows = reports.file_statistics()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Source", "Files", "Total (KB)", "Average (KB)", "Largest (KB)"],
             rows
         )
 

@@ -3,16 +3,14 @@ import oracledb
 import src.db as db
 
 
-def rank_operators_by_calls(rank_limit):
-    if rank_limit < 1:
-        raise ValueError("rank_limit must be at least 1")
-
+# months = None -> vsetky hovory
+def rank_operators_by_calls(rank_limit=10, months=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.rank_operators_by_calls",
                 oracledb.DB_TYPE_CURSOR,
-                [rank_limit],
+                [rank_limit, months],
             )
             try:
                 return ref.fetchall()
@@ -20,6 +18,7 @@ def rank_operators_by_calls(rank_limit):
                 ref.close()
 
 
+# system_group_id = None -> vsetky skupiny
 def unit_fault_summary(system_group_id=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
@@ -34,12 +33,14 @@ def unit_fault_summary(system_group_id=None):
                 ref.close()
 
 
-def yearly_regional_call_load():
+# year = None -> vsetky roky
+def yearly_regional_call_load(year=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.yearly_regional_call_load",
                 oracledb.DB_TYPE_CURSOR,
+                [year],
             )
             try:
                 return ref.fetchall()
@@ -47,12 +48,14 @@ def yearly_regional_call_load():
                 ref.close()
 
 
-def most_used_equipment():
+# unit_type = None -> vsetky typy jednotiek
+def most_used_equipment(unit_type=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.most_used_equipment",
                 oracledb.DB_TYPE_CURSOR,
+                [unit_type],
             )
             try:
                 return ref.fetchall()
@@ -60,20 +63,14 @@ def most_used_equipment():
                 ref.close()
 
 
-def weather_analysis(analysis_type):
-    report_functions = {
-        "condition": "package_reports.weather_condition_distribution",
-        "temperature": "package_reports.temperature_range_distribution",
-        "wind": "package_reports.wind_range_distribution",
-    }
-    if analysis_type not in report_functions:
-        raise ValueError("analysis_type must be condition, temperature, or wind")
-
+# weather_type = CONDITION / TEMPERATURE / WIND, step = sirka intervalu
+def weather_distribution(weather_type, step=10):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
-                report_functions[analysis_type],
+                "package_reports.weather_distribution",
                 oracledb.DB_TYPE_CURSOR,
+                [weather_type, step],
             )
             try:
                 return ref.fetchall()
@@ -81,12 +78,13 @@ def weather_analysis(analysis_type):
                 ref.close()
 
 
-def operator_average_call_duration_last_month():
+def operator_average_call_duration(months=1):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
-                "package_reports.operator_average_call_duration_last_month",
+                "package_reports.operator_average_call_duration",
                 oracledb.DB_TYPE_CURSOR,
+                [months],
             )
             try:
                 return ref.fetchall()
@@ -94,12 +92,13 @@ def operator_average_call_duration_last_month():
                 ref.close()
 
 
-def longest_closed_cases():
+def longest_closed_cases(top=10):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.longest_closed_cases",
                 oracledb.DB_TYPE_CURSOR,
+                [top],
             )
             try:
                 return ref.fetchall()
@@ -107,12 +106,14 @@ def longest_closed_cases():
                 ref.close()
 
 
-def top_units_by_calls_per_year():
+# year = None -> vsetky roky
+def top_units_per_year(top=5, year=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
-                "package_reports.top_units_by_calls_per_year",
+                "package_reports.top_units_per_year",
                 oracledb.DB_TYPE_CURSOR,
+                [top, year],
             )
             try:
                 return ref.fetchall()
@@ -120,12 +121,14 @@ def top_units_by_calls_per_year():
                 ref.close()
 
 
-def call_status_distribution():
+# months = None -> vsetky hovory
+def call_status_distribution(months=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.call_status_distribution",
                 oracledb.DB_TYPE_CURSOR,
+                [months],
             )
             try:
                 return ref.fetchall()
@@ -164,13 +167,40 @@ def calls_per_period(months=12, group_by="MONTH"):
 
 
 # months = None -> vsetky hovory
-def busiest_hours(months=None, top=1):
+def busiest_hours(months=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.busiest_hours",
                 oracledb.DB_TYPE_CURSOR,
-                [months, top],
+                [months],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+def case_summary(case_id):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.case_summary",
+                oracledb.DB_TYPE_CURSOR,
+                [case_id],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+def file_statistics():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.file_statistics",
+                oracledb.DB_TYPE_CURSOR,
             )
             try:
                 return ref.fetchall()
