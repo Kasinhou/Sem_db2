@@ -71,6 +71,12 @@ class Reports_menu:
             command=self.show_top_units_by_calls_per_year
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Call Status Distribution",
+            command=self.show_call_status_distribution
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -239,6 +245,18 @@ class Reports_menu:
 
         self._show_rows(
             ["Year", "Rank", "Unit ID", "Unit Type", "Total Calls"],
+            rows
+        )
+
+    def show_call_status_distribution(self):
+        try:
+            rows = reports.call_status_distribution()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Call Status", "Total Calls", "Call Share (%)"],
             rows
         )
 

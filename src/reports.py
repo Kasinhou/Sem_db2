@@ -118,3 +118,16 @@ def top_units_by_calls_per_year():
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def call_status_distribution():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.call_status_distribution",
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

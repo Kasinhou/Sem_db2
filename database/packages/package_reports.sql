@@ -11,6 +11,7 @@ create or replace package package_reports as
     function operator_average_call_duration_last_month return sys_refcursor;
     function longest_closed_cases return sys_refcursor;
     function top_units_by_calls_per_year return sys_refcursor;
+    function call_status_distribution return sys_refcursor;
 end package_reports;
 /
 
@@ -287,5 +288,23 @@ create or replace package body package_reports as
             order by call_year, yearly_rank, unit_id;
         return v_cur;
     end top_units_by_calls_per_year;
+
+    function call_status_distribution return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select
+                c.status,
+                count(c.call_id) as total_calls,
+                round(
+                    count(c.call_id) * 100.0
+                    / sum(count(c.call_id)) over (),
+                    2
+                ) as call_percentage
+            from call_record c
+            group by c.status
+            order by call_percentage desc;
+        return v_cur;
+    end call_status_distribution;
 end package_reports;
 /
