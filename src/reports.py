@@ -92,3 +92,16 @@ def operator_average_call_duration_last_month():
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def longest_closed_cases():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.longest_closed_cases",
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

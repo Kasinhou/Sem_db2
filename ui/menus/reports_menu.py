@@ -59,6 +59,12 @@ class Reports_menu:
             command=self.show_operator_average_call_duration
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Longest Closed Cases (Top 10)",
+            command=self.show_longest_closed_cases
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -195,6 +201,26 @@ class Reports_menu:
 
         self._show_rows(
             ["Username", "Average Call Duration (seconds)"],
+            rows
+        )
+
+    def show_longest_closed_cases(self):
+        try:
+            rows = reports.longest_closed_cases()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            [
+                "Rank",
+                "Case ID",
+                "Created By",
+                "Status",
+                "Opened At",
+                "Closed At",
+                "Duration (hours)"
+            ],
             rows
         )
 
