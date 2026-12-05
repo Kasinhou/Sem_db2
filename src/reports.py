@@ -105,3 +105,16 @@ def longest_closed_cases():
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def top_units_by_calls_per_year():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.top_units_by_calls_per_year",
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

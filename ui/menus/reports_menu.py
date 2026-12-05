@@ -65,6 +65,12 @@ class Reports_menu:
             command=self.show_longest_closed_cases
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Top 5 Units by Calls per Year",
+            command=self.show_top_units_by_calls_per_year
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -221,6 +227,18 @@ class Reports_menu:
                 "Closed At",
                 "Duration (hours)"
             ],
+            rows
+        )
+
+    def show_top_units_by_calls_per_year(self):
+        try:
+            rows = reports.top_units_by_calls_per_year()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Year", "Rank", "Unit ID", "Unit Type", "Total Calls"],
             rows
         )
 

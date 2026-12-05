@@ -10,6 +10,7 @@ create or replace package package_reports as
     function wind_range_distribution return sys_refcursor;
     function operator_average_call_duration_last_month return sys_refcursor;
     function longest_closed_cases return sys_refcursor;
+    function top_units_by_calls_per_year return sys_refcursor;
 end package_reports;
 /
 
@@ -252,5 +253,39 @@ create or replace package body package_reports as
             order by duration_hours desc;
         return v_cur;
     end longest_closed_cases;
+
+    function top_units_by_calls_per_year return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select call_year,
+                   yearly_rank,
+                   unit_id,
+                   unit_type,
+                   total_calls
+            from (
+                select
+                    extract(year from cast(c.call_datetime as date)) as call_year,
+                    dense_rank() over (
+                        partition by extract(
+                            year from cast(c.call_datetime as date)
+                        )
+                        order by count(c.call_id) desc
+                    ) as yearly_rank,
+                    u.unit_id,
+                    ut.name as unit_type,
+                    count(c.call_id) as total_calls
+                from unit u
+                join unit_type ut on u.unit_type_id = ut.unit_type_id
+                join call_record c on u.unit_id = c.unit_id
+                group by
+                    extract(year from cast(c.call_datetime as date)),
+                    u.unit_id,
+                    ut.name
+            )
+            where yearly_rank <= 5
+            order by call_year, yearly_rank, unit_id;
+        return v_cur;
+    end top_units_by_calls_per_year;
 end package_reports;
 /
