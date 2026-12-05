@@ -79,7 +79,7 @@ create or replace package body package_reports as
     begin
         open v_cur for
             select
-                extract(year from cast(c.call_datetime as date)) as call_year,
+                extract(year from c.call_datetime) as call_year,
                 r.system_group_id,
                 r.region as region_name,
                 count(c.call_id) as total_calls,
@@ -88,7 +88,7 @@ create or replace package body package_reports as
                     / nullif(
                         sum(count(c.call_id)) over (
                             partition by extract(
-                                year from cast(c.call_datetime as date)
+                                year from c.call_datetime
                             )
                         ),
                         0
@@ -99,7 +99,7 @@ create or replace package body package_reports as
             left join unit u on r.system_group_id = u.system_group_id
             left join call_record c on u.unit_id = c.unit_id
             group by
-                extract(year from cast(c.call_datetime as date)),
+                extract(year from c.call_datetime),
                 r.system_group_id,
                 r.region
             order by call_year, call_percentage desc;
@@ -266,10 +266,10 @@ create or replace package body package_reports as
                    total_calls
             from (
                 select
-                    extract(year from cast(c.call_datetime as date)) as call_year,
+                    extract(year from c.call_datetime) as call_year,
                     dense_rank() over (
                         partition by extract(
-                            year from cast(c.call_datetime as date)
+                            year from c.call_datetime
                         )
                         order by count(c.call_id) desc
                     ) as yearly_rank,
@@ -280,7 +280,7 @@ create or replace package body package_reports as
                 join unit_type ut on u.unit_type_id = ut.unit_type_id
                 join call_record c on u.unit_id = c.unit_id
                 group by
-                    extract(year from cast(c.call_datetime as date)),
+                    extract(year from c.call_datetime),
                     u.unit_id,
                     ut.name
             )
