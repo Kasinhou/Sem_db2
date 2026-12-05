@@ -3,7 +3,7 @@ from tkinter import messagebox, ttk
 
 import src.units as units
 from ui.modules.module import Module
-from ui.reusable_ui_elements import open_form
+from ui.reusable_ui_elements import open_form, open_file_content
 
 
 class Unit_module(Module):
@@ -144,6 +144,17 @@ class Unit_module(Module):
             values[5],
             photo_status
         ))
+
+    def show_photo(self):
+        if self.selected is None:
+            return
+
+        try:
+            photo = units.get_photo(self.selected)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+            return
+        open_file_content(photo, f"unit_{self.selected}_photo")
 
     def _request_equipment_item(self, title, initial=None):
         result = open_form(self.root, title, [

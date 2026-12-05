@@ -92,6 +92,7 @@ class System_group_menu:
             ("Manage Equipment", lambda: (
                 self.unit_module.manage_equipment(self.load_data)
             )),
+            ("Show Photo", self.unit_module.show_photo),
         ]
 
         for text, command in buttons:
@@ -104,6 +105,7 @@ class System_group_menu:
             button.pack(side="left", padx=5)
             self.action_buttons.append(button)
         self.action_buttons[3].pack_forget()
+        self.action_buttons[4].pack_forget()
 
     def show_units(self):
         self.unit_module.group_filter = self.system_group_module.selected
@@ -143,7 +145,7 @@ class System_group_menu:
                     self.action_buttons[3].config(state="disabled")
                 case 1:
                     self.unit_module.selected = int(selected[0])                
-                    for i in (0, 1, 3):
+                    for i in (0, 1, 3, 4):
                         self.action_buttons[i].config(state="normal")
                 case 2:
                     self.unit_type_module.selected = int(selected[0])               
@@ -164,8 +166,10 @@ class System_group_menu:
             self.action_buttons[2].pack_forget()
         if self.current_view == 1:
             self.action_buttons[3].pack(side="left", padx=5)
+            self.action_buttons[4].pack(side="left", padx=5)
         else:
             self.action_buttons[3].pack_forget()
+            self.action_buttons[4].pack_forget()
         update_table_columns(self.tree, self.modules[self.current_view].des)
         self.load_data()    
 

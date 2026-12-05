@@ -1,3 +1,5 @@
+import os
+import tempfile
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date, datetime
@@ -263,3 +265,30 @@ def open_form(root, title, fields, initial=None):
 
     window.wait_window()
     return result
+
+# pripona podla prvych bajtov suboru (v DB sa nazov suboru neuklada)
+FILE_SIGNATURES = [
+    (b"\x89PNG", ".png"),
+    (b"\xff\xd8\xff", ".jpg"),
+    (b"GIF8", ".gif"),
+    (b"%PDF", ".pdf"),
+    (b"PK\x03\x04", ".zip"),
+]
+
+
+def open_file_content(content, name):
+    """
+    Ulozi obsah BLOB-u do docasneho priecinka a otvori ho v predvolenom
+    programe Windows (fotka -> prehliadac fotiek, PDF -> citacka PDF).
+    """
+    if not content:
+        messagebox.showinfo("No file", "There is no file stored.")
+        return
+
+    extension = next(
+        (ext for signature, ext in FILE_SIGNATURES if content.startswith(signature)),
+        ".bin"
+    )
+    path = Path(tempfile.gettempdir()) / f"{name}{extension}"
+    path.write_bytes(content)
+    os.startfile(path)

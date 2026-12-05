@@ -149,8 +149,9 @@ class Report_menu:
                     setattr(self, "current_view", 6),
                     self.update_view_table()
                 )
-            )
-        ] #14 buttons
+            ),
+            ("Open Attachment", lambda: self.attachment_module.open_file())
+        ] #15 buttons
 
         for text, command in buttons:
             button = ttk.Button(
@@ -212,7 +213,7 @@ class Report_menu:
                         self.action_buttons[i].config(state="normal")
                 case 5:
                     self.attachment_module.selected = int(selected[0])
-                    for i in range(6,8):
+                    for i in (6, 7, 14):
                         self.action_buttons[i].config(state="normal")
                 case 6:
                     self.case_note_module.selected = int(selected[0])

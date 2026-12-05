@@ -23,8 +23,7 @@ def add_case_attachment(case_id, uploaded_by, attachment_type, file_path):
     content = Path(file_path).read_bytes()
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            blob = cur.var(oracledb.DB_TYPE_BLOB)
-            blob.setvalue(0, content)
+            blob = db.make_blob(cur, content)
             cur.callproc(
                 "package_attachment.add_case_attachment",
                 [case_id, uploaded_by, attachment_type, blob],
@@ -36,13 +35,16 @@ def update_case_attachment(attachment_id, attachment_type, file_path=None):
     content = Path(file_path).read_bytes() if file_path else None
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            blob = cur.var(oracledb.DB_TYPE_BLOB)
-            blob.setvalue(0, content)
+            blob = db.make_blob(cur, content)
             cur.callproc(
                 "package_attachment.update_case_attachment",
                 [attachment_id, attachment_type, blob],
             )
             conn.commit()
+
+
+def get_file(attachment_id):
+    return db.call_blob_function("package_attachment.get_file", [attachment_id])
 
 
 def delete_case_attachment(attachment_id):
