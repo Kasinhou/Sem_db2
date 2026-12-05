@@ -79,3 +79,16 @@ def weather_analysis(analysis_type):
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def operator_average_call_duration_last_month():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.operator_average_call_duration_last_month",
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

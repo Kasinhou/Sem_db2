@@ -53,6 +53,12 @@ class Reports_menu:
             command=self.show_weather_analysis
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Average Call Duration (Last Month)",
+            command=self.show_operator_average_call_duration
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -179,6 +185,18 @@ class Reports_menu:
             text="Analyze",
             command=run_analysis
         ).pack(padx=15, pady=(5, 15))
+
+    def show_operator_average_call_duration(self):
+        try:
+            rows = reports.operator_average_call_duration_last_month()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Username", "Average Call Duration (seconds)"],
+            rows
+        )
 
     def _show_rows(self, columns, rows):
         update_table_columns(self.tree, columns)

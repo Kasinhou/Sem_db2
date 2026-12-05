@@ -8,6 +8,7 @@ create or replace package package_reports as
     function weather_condition_distribution return sys_refcursor;
     function temperature_range_distribution return sys_refcursor;
     function wind_range_distribution return sys_refcursor;
+    function operator_average_call_duration_last_month return sys_refcursor;
 end package_reports;
 /
 
@@ -200,5 +201,21 @@ create or replace package body package_reports as
             order by min(jt.wind_kmh);
         return v_cur;
     end wind_range_distribution;
+
+    function operator_average_call_duration_last_month return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select o.username,
+                   round(avg(c.duration_seconds), 2) as avg_call_duration_seconds
+            from operator o
+            left join call_record c
+                on o.person_id = c.operator_id
+                and c.call_datetime >= add_months(sysdate, -1)
+                and lower(c.status) <> 'missed'
+            group by o.username
+            order by avg_call_duration_seconds nulls last, o.username;
+        return v_cur;
+    end operator_average_call_duration_last_month;
 end package_reports;
 /
