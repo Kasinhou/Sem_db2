@@ -15,6 +15,8 @@ create or replace package package_attachment as
     );
 
     procedure delete_case_attachment(p_attachment_id number);
+
+    function get_file(p_attachment_id number) return blob;
 end package_attachment;
 /
 
@@ -121,5 +123,23 @@ create or replace package body package_attachment as
             );
         end if;
     end delete_case_attachment;
+
+    -- obsah prilohy
+    function get_file(p_attachment_id number) return blob is
+        v_content blob;
+    begin
+        select file_content
+        into v_content
+        from attachment
+        where attachment_id = p_attachment_id;
+
+        return v_content;
+    exception
+        when no_data_found then
+            package_errors.raise_app_error(
+                package_errors.c_err_not_found,
+                'Attachment ' || p_attachment_id || ' does not exist'
+            );
+    end get_file;
 end package_attachment;
 /
