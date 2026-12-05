@@ -83,6 +83,7 @@ class Case_file_module(Module):
             self.selected = None
 
     def load(self):
+        self.total = None
         try:
             created_by = self.operator_module.selected or None
             rows = case_files.list_case_files(created_by, ROW_LIMIT)

@@ -174,7 +174,7 @@ class Report_menu:
         show_row_count(self.tree, len(rows), module.total)
         
         for module in self.modules:
-            if self.current_view in (2, 3) and module is self.operator_module:
+            if self.current_view in (1, 2, 3) and module is self.operator_module:
                 continue
             if self.current_view in (4, 5, 6) and module is self.case_file_module:
                 continue
@@ -220,7 +220,7 @@ class Report_menu:
                         self.action_buttons[i].config(state="normal")
         else:
             for module in self.modules:
-                if self.current_view in (2, 3) and module is self.operator_module:
+                if self.current_view in (1, 2, 3) and module is self.operator_module:
                     continue
                 if self.current_view in (4, 5, 6) and module is self.case_file_module:
                     continue
