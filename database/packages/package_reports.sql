@@ -12,6 +12,11 @@ create or replace package package_reports as
     function longest_closed_cases return sys_refcursor;
     function top_units_by_calls_per_year return sys_refcursor;
     function call_status_distribution return sys_refcursor;
+    function nearest_units(p_cases number default 10, p_top number default 3,
+                           p_unit_type varchar2 default null) return sys_refcursor;
+    function calls_per_period(p_months number default 12, p_group_by varchar2 default 'MONTH')
+        return sys_refcursor;
+    function busiest_hours(p_months number default null, p_top number default 1) return sys_refcursor;
 end package_reports;
 /
 
@@ -306,5 +311,101 @@ create or replace package body package_reports as
             order by call_percentage desc;
         return v_cur;
     end call_status_distribution;
+
+    function nearest_units(p_cases number default 10, p_top number default 3,
+                           p_unit_type varchar2 default null) return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            with open_cases as (
+                select case_id, opened_at, incident_location
+                from case_file
+                where status = 'OPEN'
+                order by opened_at desc
+                fetch first p_cases rows only
+            ),
+            distances as (
+                select c.case_id, c.opened_at,
+                       c.incident_location.to_string() as incident_position,
+                       u.unit_id, t.code as unit_type,
+                       u.last_position.to_string() as unit_position,
+                       c.incident_location.distance_km(u.last_position) as distance_km
+                from open_cases c
+                cross join unit u
+                join unit_type t on t.unit_type_id = u.unit_type_id
+                where u.status = 'AVAILABLE'
+                  and (p_unit_type is null or t.code = upper(p_unit_type))
+            )
+            select case_id, opened_at, incident_position, unit_rank,
+                   unit_id, unit_type, unit_position, distance_km
+            from (
+                select d.*,
+                       row_number() over (partition by case_id order by distance_km) as unit_rank
+                from distances d
+            )
+            where unit_rank <= p_top
+            order by opened_at desc, unit_rank;
+        return v_cur;
+    end nearest_units;
+
+    function calls_per_period(p_months number default 12, p_group_by varchar2 default 'MONTH')
+        return sys_refcursor is
+        v_cur sys_refcursor;
+        v_fmt varchar2(2);
+    begin
+        case upper(p_group_by)
+            when 'MONTH' then v_fmt := 'MM';
+            when 'DAY' then v_fmt := 'DD';
+            else
+                package_errors.raise_app_error(
+                        package_errors.c_err_check_violated,
+                        'Group by must be MONTH or DAY'
+                );
+        end case;
+
+        open v_cur for
+            select to_char(period, case v_fmt when 'MM' then 'YYYY-MM' else 'YYYY-MM-DD' end) as period,
+                   call_count,
+                   round(avg_duration_s) as avg_duration_s,
+                   round(avg(call_count) over (order by period
+                                               rows between 2 preceding and current row), 1) as moving_avg_3
+            from (
+                select trunc(call_datetime, v_fmt) as period,
+                       count(*) as call_count,
+                       avg(duration_seconds) as avg_duration_s
+                from call_record
+                where call_datetime >= add_months(trunc(sysdate, 'MM'), -p_months)
+                group by trunc(call_datetime, v_fmt)
+            )
+            order by period;
+        return v_cur;
+    end calls_per_period;
+
+    function busiest_hours(p_months number default null, p_top number default 1) return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select day_name, hour_rank, hour_of_day, call_count, share_of_day_pct
+            from (
+                select day_no, day_name, hour_of_day, call_count,
+                       rank() over (partition by day_no order by call_count desc) as hour_rank,
+                       round(100 * call_count / sum(call_count) over (partition by day_no), 2) as share_of_day_pct
+                from (
+                    select trunc(call_datetime) - trunc(call_datetime, 'IW') as day_no,
+                           to_char(call_datetime, 'fmDay', 'nls_date_language=english') as day_name,
+                           extract(hour from call_datetime) as hour_of_day,
+                           count(*) as call_count
+                    from call_record
+                    where p_months is null or call_datetime >= add_months(systimestamp, -p_months)
+                    group by trunc(call_datetime) - trunc(call_datetime, 'IW'),
+                             to_char(call_datetime, 'fmDay', 'nls_date_language=english'),
+                             extract(hour from call_datetime)
+                )
+            )
+            where hour_rank <= p_top
+            order by day_no, hour_rank, hour_of_day;
+        return v_cur;
+    end busiest_hours;
+
 end package_reports;
 /

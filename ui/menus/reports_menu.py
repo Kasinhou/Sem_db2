@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
 import src.reports as reports
-from ui.reusable_ui_elements import setup_table, update_table_columns
+from ui.reusable_ui_elements import setup_table, update_table_columns, open_form
 
 
 class Reports_menu:
@@ -75,6 +75,28 @@ class Reports_menu:
             buttons,
             text="Call Status Distribution",
             command=self.show_call_status_distribution
+        ).pack(side="left", padx=(0, 10))
+
+        # druhy riadok, do jedneho sa vsetky tlacidla nezmestia
+        buttons2 = ttk.Frame(self.root, padding=(15, 0, 15, 15))
+        buttons2.pack(fill="x")
+
+        ttk.Button(
+            buttons2,
+            text="Nearest Available Units",
+            command=self.show_nearest_units
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            buttons2,
+            text="Calls per Month / Day",
+            command=self.show_calls_per_period
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            buttons2,
+            text="Busiest Hour per Weekday",
+            command=self.show_busiest_hours
         ).pack(side="left", padx=(0, 10))
 
         self.tree = setup_table(
@@ -257,6 +279,88 @@ class Reports_menu:
 
         self._show_rows(
             ["Call Status", "Total Calls", "Call Share (%)"],
+            rows
+        )
+
+    def show_nearest_units(self):
+        params = open_form(
+            self.root,
+            "Nearest Available Units",
+            [
+                ("cases", "Newest open cases", int),
+                ("top", "Units per case", int),
+                ("unit_type", "Unit type (AMB / FIRE / POLICE / RESCUE / AIR, empty = all)", str),
+            ],
+            {"cases": 10, "top": 3}
+        )
+        if params is None:
+            return
+
+        try:
+            rows = reports.nearest_units(*params)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            [
+                "Case ID",
+                "Opened At",
+                "Incident Position",
+                "Unit Rank",
+                "Unit ID",
+                "Unit Type",
+                "Unit Position",
+                "Distance (km)"
+            ],
+            rows
+        )
+
+    def show_calls_per_period(self):
+        params = open_form(
+            self.root,
+            "Calls per Month / Day",
+            [
+                ("months", "Last months", int),
+                ("group_by", "Group by (MONTH / DAY)", str),
+            ],
+            {"months": 12, "group_by": "MONTH"}
+        )
+        if params is None:
+            return
+
+        try:
+            rows = reports.calls_per_period(*params)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Period", "Call Count", "Average Duration (s)", "Moving Average (3)"],
+            rows
+        )
+
+    def show_busiest_hours(self):
+        params = open_form(
+            self.root,
+            "Busiest Hour per Weekday",
+            [
+                ("months", "Last months (empty = all)", int),
+                ("top", "Hours per day", int),
+            ],
+            {"top": 1}
+        )
+        if params is None:
+            return
+
+        try:
+            rows = reports.busiest_hours(*params)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Day", "Hour Rank", "Hour", "Call Count", "Share of Day (%)"],
             rows
         )
 
