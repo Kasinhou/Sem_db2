@@ -13,6 +13,24 @@ def list_operators():
             finally:
                 ref.close()
 
+
+def rank_operators_by_calls(rank_limit):
+    if rank_limit < 1:
+        raise ValueError("rank_limit must be at least 1")
+
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_operator.rank_operators_by_calls",
+                oracledb.DB_TYPE_CURSOR,
+                [rank_limit],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
 def add_operator(person_id, system_group_id, username, role, active):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
