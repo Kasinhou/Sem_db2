@@ -46,7 +46,4 @@ def get_operator_xml(person_id):
             )
             if xml is None:
                 return None
-            try:
-                return xml.read()
-            finally:
-                xml.close()
+            return xml.read()

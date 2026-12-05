@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
 
 import src.operators as operators
 from ui.modules.module import Module
@@ -101,6 +101,13 @@ class Operator_modul(Module):
         window.title(f"XML for Operator {self.selected}")
         window.geometry("700x500")
 
+        person_id = self.selected
+        ttk.Button(
+            window,
+            text="Save",
+            command=lambda: self._save_xml(person_id, xml, window)
+        ).pack(side="bottom", anchor="e", padx=10, pady=5)
+
         text = tk.Text(window, wrap="none", font=("Courier", 11))
 
         # Add scrollbars to the text
@@ -115,8 +122,41 @@ class Operator_modul(Module):
         text.config(state="disabled")
 
     def export_xml(self):
-        # TODO not implemented yet
-        pass
+        if not self.selected:
+            return
+
+        try:
+            xml = operators.get_operator_xml(self.selected)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc))
+            return
+
+        if xml is None:
+            messagebox.showerror("XML", f"Operator {self.selected} not found")
+            return
+
+        self._save_xml(self.selected, xml, self.root)
+
+    def _save_xml(self, person_id, xml, parent):
+        # dialog na vyber miesta, kam sa XML ulozi na PC
+        path = filedialog.asksaveasfilename(
+            parent=parent,
+            title="Save operator XML",
+            defaultextension=".xml",
+            initialfile=f"operator_{person_id}.xml",
+            filetypes=[("XML files", "*.xml"), ("All files", "*.*")]
+        )
+        if not path:
+            return
+
+        try:
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(xml)
+        except OSError as exc:
+            messagebox.showerror("Save error", str(exc), parent=parent)
+            return
+
+        messagebox.showinfo("XML", f"Saved to {path}", parent=parent)
 
     def load(self):
         return operators.list_operators()
