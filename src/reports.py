@@ -45,3 +45,16 @@ def yearly_regional_call_load():
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+def most_used_equipment():
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.most_used_equipment",
+                oracledb.DB_TYPE_CURSOR,
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()

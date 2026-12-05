@@ -4,6 +4,7 @@ create or replace package package_reports as
         p_system_group_id number default null
     ) return sys_refcursor;
     function yearly_regional_call_load return sys_refcursor;
+    function most_used_equipment return sys_refcursor;
 end package_reports;
 /
 
@@ -97,5 +98,18 @@ create or replace package body package_reports as
             order by call_year, call_percentage desc;
         return v_cur;
     end yearly_regional_call_load;
+
+    function most_used_equipment return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select e.column_value as equipment_item,
+                   count(*) as usage_count
+            from unit u
+            cross join table(u.equipment) e
+            group by e.column_value
+            order by usage_count desc, equipment_item;
+        return v_cur;
+    end most_used_equipment;
 end package_reports;
 /

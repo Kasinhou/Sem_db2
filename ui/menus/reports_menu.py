@@ -40,6 +40,12 @@ class Reports_menu:
             command=self.show_yearly_regional_call_load
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Most Used Equipment",
+            command=self.show_most_used_equipment
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -104,6 +110,15 @@ class Reports_menu:
             ],
             rows
         )
+
+    def show_most_used_equipment(self):
+        try:
+            rows = reports.most_used_equipment()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(["Equipment", "Usage Count"], rows)
 
     def _show_rows(self, columns, rows):
         update_table_columns(self.tree, columns)
