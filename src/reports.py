@@ -131,3 +131,63 @@ def call_status_distribution():
                 return ref.fetchall()
             finally:
                 ref.close()
+
+
+# unit_type = None -> vsetky typy jednotiek
+def nearest_units(cases=10, top=3, unit_type=None):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.nearest_units",
+                oracledb.DB_TYPE_CURSOR,
+                [cases, top, unit_type],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+# group_by = "MONTH" alebo "DAY"
+def calls_per_period(months=12, group_by="MONTH"):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.calls_per_period",
+                oracledb.DB_TYPE_CURSOR,
+                [months, group_by],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+# months = None -> vsetky hovory
+def busiest_hours(months=None, top=1):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.busiest_hours",
+                oracledb.DB_TYPE_CURSOR,
+                [months, top],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
+
+
+# months = None -> za cele obdobie
+def operator_card(operator_id, months=None):
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            ref = cur.callfunc(
+                "package_reports.operator_card",
+                oracledb.DB_TYPE_CURSOR,
+                [operator_id, months],
+            )
+            try:
+                return ref.fetchall()
+            finally:
+                ref.close()
