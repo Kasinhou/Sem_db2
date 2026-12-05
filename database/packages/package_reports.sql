@@ -8,6 +8,10 @@ create or replace package package_reports as
     function weather_condition_distribution return sys_refcursor;
     function temperature_range_distribution return sys_refcursor;
     function wind_range_distribution return sys_refcursor;
+    function operator_average_call_duration_last_month return sys_refcursor;
+    function longest_closed_cases return sys_refcursor;
+    function top_units_by_calls_per_year return sys_refcursor;
+    function call_status_distribution return sys_refcursor;
 end package_reports;
 /
 
@@ -200,5 +204,107 @@ create or replace package body package_reports as
             order by min(jt.wind_kmh);
         return v_cur;
     end wind_range_distribution;
+
+    function operator_average_call_duration_last_month return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select o.username,
+                   round(avg(c.duration_seconds), 2) as avg_call_duration_seconds
+            from operator o
+            left join call_record c
+                on o.person_id = c.operator_id
+                and c.call_datetime >= add_months(sysdate, -1)
+                and lower(c.status) <> 'missed'
+            group by o.username
+            order by avg_call_duration_seconds nulls last, o.username;
+        return v_cur;
+    end operator_average_call_duration_last_month;
+
+    function longest_closed_cases return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select dr,
+                   case_id,
+                   created_by,
+                   status,
+                   opened_at,
+                   closed_at,
+                   round(
+                       extract(day from (closed_at - opened_at)) * 24
+                       + extract(hour from (closed_at - opened_at))
+                       + extract(minute from (closed_at - opened_at)) / 60,
+                       2
+                   ) as duration_hours
+            from (
+                select
+                    case_id,
+                    created_by,
+                    status,
+                    opened_at,
+                    closed_at,
+                    dense_rank() over (
+                        order by (closed_at - opened_at) desc
+                    ) as dr
+                from case_file
+                where closed_at is not null
+            )
+            where dr <= 10
+            order by duration_hours desc;
+        return v_cur;
+    end longest_closed_cases;
+
+    function top_units_by_calls_per_year return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select call_year,
+                   yearly_rank,
+                   unit_id,
+                   unit_type,
+                   total_calls
+            from (
+                select
+                    extract(year from cast(c.call_datetime as date)) as call_year,
+                    dense_rank() over (
+                        partition by extract(
+                            year from cast(c.call_datetime as date)
+                        )
+                        order by count(c.call_id) desc
+                    ) as yearly_rank,
+                    u.unit_id,
+                    ut.name as unit_type,
+                    count(c.call_id) as total_calls
+                from unit u
+                join unit_type ut on u.unit_type_id = ut.unit_type_id
+                join call_record c on u.unit_id = c.unit_id
+                group by
+                    extract(year from cast(c.call_datetime as date)),
+                    u.unit_id,
+                    ut.name
+            )
+            where yearly_rank <= 5
+            order by call_year, yearly_rank, unit_id;
+        return v_cur;
+    end top_units_by_calls_per_year;
+
+    function call_status_distribution return sys_refcursor is
+        v_cur sys_refcursor;
+    begin
+        open v_cur for
+            select
+                c.status,
+                count(c.call_id) as total_calls,
+                round(
+                    count(c.call_id) * 100.0
+                    / sum(count(c.call_id)) over (),
+                    2
+                ) as call_percentage
+            from call_record c
+            group by c.status
+            order by call_percentage desc;
+        return v_cur;
+    end call_status_distribution;
 end package_reports;
 /

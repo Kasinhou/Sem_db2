@@ -53,6 +53,30 @@ class Reports_menu:
             command=self.show_weather_analysis
         ).pack(side="left", padx=(0, 10))
 
+        ttk.Button(
+            buttons,
+            text="Average Call Duration (Last Month)",
+            command=self.show_operator_average_call_duration
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            buttons,
+            text="Longest Closed Cases (Top 10)",
+            command=self.show_longest_closed_cases
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            buttons,
+            text="Top 5 Units by Calls per Year",
+            command=self.show_top_units_by_calls_per_year
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            buttons,
+            text="Call Status Distribution",
+            command=self.show_call_status_distribution
+        ).pack(side="left", padx=(0, 10))
+
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -179,6 +203,62 @@ class Reports_menu:
             text="Analyze",
             command=run_analysis
         ).pack(padx=15, pady=(5, 15))
+
+    def show_operator_average_call_duration(self):
+        try:
+            rows = reports.operator_average_call_duration_last_month()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Username", "Average Call Duration (seconds)"],
+            rows
+        )
+
+    def show_longest_closed_cases(self):
+        try:
+            rows = reports.longest_closed_cases()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            [
+                "Rank",
+                "Case ID",
+                "Created By",
+                "Status",
+                "Opened At",
+                "Closed At",
+                "Duration (hours)"
+            ],
+            rows
+        )
+
+    def show_top_units_by_calls_per_year(self):
+        try:
+            rows = reports.top_units_by_calls_per_year()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Year", "Rank", "Unit ID", "Unit Type", "Total Calls"],
+            rows
+        )
+
+    def show_call_status_distribution(self):
+        try:
+            rows = reports.call_status_distribution()
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
+
+        self._show_rows(
+            ["Call Status", "Total Calls", "Call Share (%)"],
+            rows
+        )
 
     def _show_rows(self, columns, rows):
         update_table_columns(self.tree, columns)
