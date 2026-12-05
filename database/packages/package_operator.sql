@@ -30,7 +30,6 @@ create or replace package body package_operator as
         return v_cur;
     end list_operators;
 
-
 --  procedure add_operator
     procedure add_operator(p_person_id number, p_system_group_id number, p_username varchar2,
                            p_role varchar2, p_active char) is

@@ -13,6 +13,7 @@ def list_operators():
             finally:
                 ref.close()
 
+
 def add_operator(person_id, system_group_id, username, role, active):
     with db.get_connection() as conn:
         with conn.cursor() as cur:

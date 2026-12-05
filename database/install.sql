@@ -17,3 +17,4 @@
 @@packages/package_case_note.sql
 @@packages/package_fault_report.sql
 @@packages/package_attachment.sql
+@@packages/package_reports.sql

@@ -5,7 +5,7 @@ from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_
 class System_group_menu:
     def __init__(self, root, group_module, unit_module, unit_type_module):
         self.root = root
-        self.current_view = 0 #0 - system_groups, 1 - units, 2 - unit_types;
+        self.current_view = 0 #0 - system_groups, 1 - units, 2 - unit_types
         
         self.system_group_module = group_module
         self.unit_module = unit_module
@@ -66,7 +66,7 @@ class System_group_menu:
             top_buttons,
             text="Get Unit_types",
             command=lambda: (setattr(self, "current_view", 2), self.update_view_table())
-        ).pack(side="left")
+        ).pack(side="left", padx=(0, 10))
 
         self.action_buttons = []
         # Table
@@ -118,7 +118,7 @@ class System_group_menu:
         self.current_view = 1
         self.update_view_table()
 
-    def load_data(self):        
+    def load_data(self):
         self.tree.delete(*self.tree.get_children())
                
         module = self.modules[self.current_view]
@@ -171,7 +171,7 @@ class System_group_menu:
             self.action_buttons[3].pack_forget()
             self.action_buttons[4].pack_forget()
         update_table_columns(self.tree, self.modules[self.current_view].des)
-        self.load_data()    
+        self.load_data()
 
     def edit_data(self):
         self.modules[self.current_view].edit(self.tree)

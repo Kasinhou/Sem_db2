@@ -1,5 +1,4 @@
 
-import tkinter as tk
 from tkinter import ttk, messagebox
 
 from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_count
@@ -36,7 +35,7 @@ class Report_menu:
 
         ttk.Label(
             header,
-            text="Report Manager",
+            text="Data Manager",
             font=("Arial", 18, "bold")
         ).pack(anchor="w")
 
