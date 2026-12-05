@@ -1,7 +1,7 @@
 
 from tkinter import ttk, messagebox
 
-from ui.reusable_ui_elements import setup_table, update_table_columns
+from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_count
 
 class Report_menu:
 
@@ -148,8 +148,9 @@ class Report_menu:
                     setattr(self, "current_view", 6),
                     self.update_view_table()
                 )
-            )
-        ] #14 buttons
+            ),
+            ("Open Attachment", lambda: self.attachment_module.open_file())
+        ] #15 buttons
 
         for text, command in buttons:
             button = ttk.Button(
@@ -165,9 +166,12 @@ class Report_menu:
     def load_data(self):        
         self.tree.delete(*self.tree.get_children())
         
-        for row in self.modules[self.current_view].load():
+        module = self.modules[self.current_view]
+        rows = module.load()
+        for row in rows:
             item_id = f"{row[0]}:{row[1]}" if self.current_view == 4 else row[0]
             self.tree.insert("", "end", iid=item_id, values=row)
+        show_row_count(self.tree, len(rows), module.total)
         
         for module in self.modules:
             if self.current_view in (2, 3) and module is self.operator_module:
@@ -208,7 +212,7 @@ class Report_menu:
                         self.action_buttons[i].config(state="normal")
                 case 5:
                     self.attachment_module.selected = int(selected[0])
-                    for i in range(6,8):
+                    for i in (6, 7, 14):
                         self.action_buttons[i].config(state="normal")
                 case 6:
                     self.case_note_module.selected = int(selected[0])

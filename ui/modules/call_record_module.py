@@ -2,7 +2,7 @@ from datetime import datetime
 from tkinter import messagebox
 
 import src.call_records as call_records
-from ui.modules.module import Module
+from ui.modules.module import Module, ROW_LIMIT
 from ui.reusable_ui_elements import open_form
 
 
@@ -92,7 +92,9 @@ class Call_record_module(Module):
     # s vybranym operatorom (Report menu) len jeho hovory, inak vsetky
     def load(self):
         try:
-            rows = call_records.list_calls(self.operator_module.selected or None)
+            operator_id = self.operator_module.selected or None
+            rows = call_records.list_calls(operator_id, ROW_LIMIT)
+            self.total = call_records.count_calls(operator_id)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc))
             return []

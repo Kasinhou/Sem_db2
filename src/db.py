@@ -10,6 +10,10 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
+# CLOB stlpce sa nacitaju rovno ako str v jednej davke
+# (inak sa kazdy CLOB cita samostatnym dotazom na server - pri tisicoch riadkov velmi pomale)
+oracledb.defaults.fetch_lobs = False
+
 # Vytvori a vrati nove spojenie na Oracle databazu
 def get_connection():
     user = os.getenv("ORACLE_USER")
@@ -27,6 +31,24 @@ def get_connection():
         )
 
     return oracledb.connect(user=user, password=password, dsn=dsn)
+
+
+# bytes -> docasny BLOB pre parameter procedury (bytes sa do BLOB parametra nedaju poslat priamo)
+# None -> prazdna BLOB premenna, PL/SQL dostane null (holy None by islo ako varchar2)
+def make_blob(cur, data):
+    if data is None:
+        return cur.var(oracledb.DB_TYPE_BLOB)
+    blob = cur.connection.createlob(oracledb.DB_TYPE_BLOB)
+    blob.write(data)
+    return blob
+
+
+# zavola PL/SQL funkciu, ktora vracia BLOB, a vrati jeho obsah ako bytes (None ak je null)
+def call_blob_function(function_name, params):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            blob = cur.callfunc(function_name, oracledb.DB_TYPE_BLOB, params)
+            return blob.read() if blob is not None else None
 
 
 def test_connection():

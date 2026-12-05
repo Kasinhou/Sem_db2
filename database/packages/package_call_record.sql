@@ -1,6 +1,7 @@
 
 create or replace package package_call_record as
-    function  list_calls(p_operator_id number default null) return sys_refcursor;
+    function  list_calls(p_operator_id number default null, p_limit number default 100) return sys_refcursor;
+    function  count_calls(p_operator_id number default null) return number;
     procedure add_call(p_contact_id number, p_unit_id number, p_operator_id number, p_case_id number,
                        p_call_datetime timestamp, p_duration_seconds number, p_status varchar2);
     procedure update_call(p_call_id number, p_contact_id number, p_unit_id number, p_operator_id number,
@@ -14,8 +15,8 @@ create or replace package body package_call_record as
 
 
 --  function list_calls
-    -- all calls, or only calls of given operator
-    function list_calls(p_operator_id number default null) return sys_refcursor is
+    -- all calls, or only calls of given operator, newest p_limit rows
+    function list_calls(p_operator_id number default null, p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
@@ -23,9 +24,23 @@ create or replace package body package_call_record as
                    call_datetime, duration_seconds, status
             from call_record
             where p_operator_id is null or operator_id = p_operator_id
-            order by call_datetime desc;
+            order by call_datetime desc
+            fetch first p_limit rows only;
         return v_cur;
     end list_calls;
+
+
+--  function count_calls
+    -- number of calls with the same filter as list_calls
+    function count_calls(p_operator_id number default null) return number is
+        v_count number;
+    begin
+        select count(*)
+        into v_count
+        from call_record
+        where p_operator_id is null or operator_id = p_operator_id;
+        return v_count;
+    end count_calls;
 
 
 --  procedure add_call

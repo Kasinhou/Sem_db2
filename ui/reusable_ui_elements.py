@@ -1,3 +1,5 @@
+import os
+import tempfile
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date, datetime
@@ -47,11 +49,20 @@ def setup_table(root, description):
     table_frame.rowconfigure(0, weight=1)
     table_frame.columnconfigure(0, weight=1)
 
-    ttk.Label(root, text="Ready").pack(anchor="w", padx=10, pady=5)
+    # popisok pod tabulkou, prepisuje ho show_row_count
+    tree.status_label = ttk.Label(root, text="Ready")
+    tree.status_label.pack(anchor="w", padx=10, pady=5)
 
     update_table_columns(tree, description)
 
     return tree
+
+def show_row_count(tree, shown, total=None):
+    if total is None or total == shown:
+        text = f"{shown} rows"
+    else:
+        text = f"Showing {shown} of {total} rows"
+    tree.status_label.config(text=text)
 
 
 
@@ -254,3 +265,30 @@ def open_form(root, title, fields, initial=None):
 
     window.wait_window()
     return result
+
+# pripona podla prvych bajtov suboru (v DB sa nazov suboru neuklada)
+FILE_SIGNATURES = [
+    (b"\x89PNG", ".png"),
+    (b"\xff\xd8\xff", ".jpg"),
+    (b"GIF8", ".gif"),
+    (b"%PDF", ".pdf"),
+    (b"PK\x03\x04", ".zip"),
+]
+
+
+def open_file_content(content, name):
+    """
+    Ulozi obsah BLOB-u do docasneho priecinka a otvori ho v predvolenom
+    programe Windows (fotka -> prehliadac fotiek, PDF -> citacka PDF).
+    """
+    if not content:
+        messagebox.showinfo("No file", "There is no file stored.")
+        return
+
+    extension = next(
+        (ext for signature, ext in FILE_SIGNATURES if content.startswith(signature)),
+        ".bin"
+    )
+    path = Path(tempfile.gettempdir()) / f"{name}{extension}"
+    path.write_bytes(content)
+    os.startfile(path)
