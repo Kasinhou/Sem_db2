@@ -1,6 +1,7 @@
 -- package_person
 create or replace package package_person as
-    function  list_persons return sys_refcursor;
+    function  list_persons(p_limit number default 100) return sys_refcursor;
+    function  count_persons return number;
     procedure add_person(p_rod_cislo char, p_name varchar2, p_surname varchar2);
     procedure update_person(p_person_id number, p_rod_cislo char, p_name varchar2, p_surname varchar2);
     procedure delete_person(p_person_id number);
@@ -25,15 +26,28 @@ create or replace package body package_person as
 
 
 --  function list_persons
-    function list_persons return sys_refcursor is
+    -- najnovsie hore, aby bol novo pridany zaznam vidno aj pri limite
+    function list_persons(p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
             select person_id, rod_cislo, name, surname
             from personal_data
-            order by person_id;
+            order by person_id desc
+            fetch first p_limit rows only;
         return v_cur;
     end list_persons;
+
+
+--  function count_persons
+    function count_persons return number is
+        v_count number;
+    begin
+        select count(*)
+        into v_count
+        from personal_data;
+        return v_count;
+    end count_persons;
 
 
 --  procedure add_person

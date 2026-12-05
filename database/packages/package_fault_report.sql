@@ -1,5 +1,6 @@
 create or replace package package_fault_report as
-    function list_fault_reports(p_reported_by number default null) return sys_refcursor;
+    function list_fault_reports(p_reported_by number default null, p_limit number default 100) return sys_refcursor;
+    function count_fault_reports(p_reported_by number default null) return number;
 
     procedure add_fault_report(
         p_unit_id number,
@@ -22,16 +23,28 @@ end package_fault_report;
 /
 
 create or replace package body package_fault_report as
-    function list_fault_reports(p_reported_by number default null) return sys_refcursor is
+    function list_fault_reports(p_reported_by number default null, p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
             select fault_id, unit_id, reported_by, status, reported_at, resolved_at
             from fault_report
             where p_reported_by is null or reported_by = p_reported_by
-            order by reported_at desc, fault_id desc;
+            order by reported_at desc, fault_id desc
+            fetch first p_limit rows only;
         return v_cur;
     end list_fault_reports;
+
+    -- pocet poruch s rovnakym filtrom ako list_fault_reports
+    function count_fault_reports(p_reported_by number default null) return number is
+        v_count number;
+    begin
+        select count(*)
+        into v_count
+        from fault_report
+        where p_reported_by is null or reported_by = p_reported_by;
+        return v_count;
+    end count_fault_reports;
 
     procedure add_fault_report(
         p_unit_id number,

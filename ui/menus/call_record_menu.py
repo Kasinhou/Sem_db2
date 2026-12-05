@@ -1,6 +1,6 @@
 from tkinter import ttk
 
-from ui.reusable_ui_elements import setup_table
+from ui.reusable_ui_elements import setup_table, show_row_count
 
 
 # CALL_RECORD - telefonicky hovor, hlavna faktova tabulka
@@ -78,8 +78,10 @@ class Call_record_menu:
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
 
-        for row in self.call_record_module.load():
+        rows = self.call_record_module.load()
+        for row in rows:
             self.tree.insert("", "end", iid=row[0], values=row)
+        show_row_count(self.tree, len(rows), self.call_record_module.total)
 
         self.call_record_module.selected = None
         for button in self.action_buttons:

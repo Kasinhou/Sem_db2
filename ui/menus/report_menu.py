@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from ui.reusable_ui_elements import setup_table, update_table_columns
+from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_count
 
 class Report_menu:
 
@@ -166,9 +166,12 @@ class Report_menu:
     def load_data(self):        
         self.tree.delete(*self.tree.get_children())
         
-        for row in self.modules[self.current_view].load():
+        module = self.modules[self.current_view]
+        rows = module.load()
+        for row in rows:
             item_id = f"{row[0]}:{row[1]}" if self.current_view == 4 else row[0]
             self.tree.insert("", "end", iid=item_id, values=row)
+        show_row_count(self.tree, len(rows), module.total)
         
         for module in self.modules:
             if self.current_view in (2, 3) and module is self.operator_module:
