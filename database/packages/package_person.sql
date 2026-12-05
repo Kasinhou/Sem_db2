@@ -26,13 +26,14 @@ create or replace package body package_person as
 
 
 --  function list_persons
+    -- najnovsie hore, aby bol novo pridany zaznam vidno aj pri limite
     function list_persons(p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
             select person_id, rod_cislo, name, surname
             from personal_data
-            order by person_id
+            order by person_id desc
             fetch first p_limit rows only;
         return v_cur;
     end list_persons;

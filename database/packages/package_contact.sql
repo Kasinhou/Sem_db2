@@ -16,7 +16,7 @@ end package_contact;
 
 create or replace package body package_contact as
 
-    -- jeden riadok na kontakt, telefonne cisla spojene ciarkou
+    -- jeden riadok na kontakt, telefonne cisla spojene ciarkou, najnovsie hore
     function list_contacts(p_limit number default 100) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -25,7 +25,7 @@ create or replace package body package_contact as
                    (select listagg(p.column_value, ', ') within group (order by p.column_value)
                     from table(c.phone_numbers) p) as phone_numbers
             from contact c
-            order by c.person_id
+            order by c.person_id desc
             fetch first p_limit rows only;
         return v_cur;
     end list_contacts;
