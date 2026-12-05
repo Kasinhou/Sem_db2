@@ -17,7 +17,6 @@ create or replace package package_reports as
     function calls_per_period(p_months number default 12, p_group_by varchar2 default 'MONTH')
         return sys_refcursor;
     function busiest_hours(p_months number default null, p_top number default 1) return sys_refcursor;
-    function operator_card(p_operator_id number, p_months number default null) return sys_refcursor;
 end package_reports;
 /
 
@@ -313,11 +312,6 @@ create or replace package body package_reports as
         return v_cur;
     end call_status_distribution;
 
-
---  function nearest_units
-    -- p_top najblizsich dostupnych jednotiek ku kazdemu z p_cases najnovsich otvorenych pripadov
-    -- vzdialenost cez metodu t_gps_position.distance_km, poradie cez row_number
-    -- p_unit_type = kod typu jednotky (AMB, FIRE, ...), null = vsetky typy
     function nearest_units(p_cases number default 10, p_top number default 3,
                            p_unit_type varchar2 default null) return sys_refcursor is
         v_cur sys_refcursor;
@@ -354,10 +348,6 @@ create or replace package body package_reports as
         return v_cur;
     end nearest_units;
 
-
---  function calls_per_period
-    -- pocet hovorov po mesiacoch / dnoch za poslednych p_months mesiacov
-    -- moving_avg_3 = klzavy priemer cez aktualne a 2 predchadzajuce obdobia (window clause)
     function calls_per_period(p_months number default 12, p_group_by varchar2 default 'MONTH')
         return sys_refcursor is
         v_cur sys_refcursor;
@@ -391,11 +381,6 @@ create or replace package body package_reports as
         return v_cur;
     end calls_per_period;
 
-
---  function busiest_hours
-    -- p_top najvytazenejsich hodin pre kazdy den v tyzdni (rank, pri zhode viac riadkov)
-    -- p_months = poslednych n mesiacov, null = vsetky hovory
-    -- day_no: 0 = pondelok .. 6 = nedela (nezavisle od nls nastaveni)
     function busiest_hours(p_months number default null, p_top number default 1) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -421,70 +406,6 @@ create or replace package body package_reports as
             order by day_no, hour_rank, hour_of_day;
         return v_cur;
     end busiest_hours;
-
-
---  function operator_card
-    -- suhrn jedneho operatora za poslednych p_months mesiacov (null = vsetko)
-    -- udaje sa postupne naplnia do recordu a vrati sa ako jeden riadok
-    function operator_card(p_operator_id number, p_months number default null) return sys_refcursor is
-        type t_operator_card is record (
-            username        operator.username%type,
-            full_name       varchar2(51),
-            group_name      system_group.name%type,
-            call_count      number,
-            completed_calls number,
-            missed_calls    number,
-            avg_duration_s  number,
-            last_call       timestamp,
-            case_count      number
-        );
-        v_card t_operator_card;
-        v_from timestamp;
-        v_cur  sys_refcursor;
-    begin
-        if p_months is not null then
-            v_from := add_months(systimestamp, -p_months);
-        end if;
-
-        begin
-            select o.username, p.name || ' ' || p.surname, g.name
-            into v_card.username, v_card.full_name, v_card.group_name
-            from operator o
-            join personal_data p on p.person_id = o.person_id
-            join system_group g on g.system_group_id = o.system_group_id
-            where o.person_id = p_operator_id;
-        exception
-            when no_data_found then
-                package_errors.raise_app_error(
-                        package_errors.c_err_not_found,
-                        'Operator ' || p_operator_id || ' does not exist'
-                );
-        end;
-
-        select count(*),
-               count(case when status = 'COMPLETED' then 1 end),
-               count(case when status = 'MISSED' then 1 end),
-               round(avg(duration_seconds)),
-               max(call_datetime)
-        into v_card.call_count, v_card.completed_calls, v_card.missed_calls,
-             v_card.avg_duration_s, v_card.last_call
-        from call_record
-        where operator_id = p_operator_id
-          and (v_from is null or call_datetime >= v_from);
-
-        select count(*)
-        into v_card.case_count
-        from case_file
-        where created_by = p_operator_id
-          and (v_from is null or opened_at >= v_from);
-
-        open v_cur for
-            select v_card.username, v_card.full_name, v_card.group_name,
-                   v_card.call_count, v_card.completed_calls, v_card.missed_calls,
-                   v_card.avg_duration_s, v_card.last_call, v_card.case_count
-            from dual;
-        return v_cur;
-    end operator_card;
 
 end package_reports;
 /

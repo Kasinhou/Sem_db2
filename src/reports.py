@@ -176,18 +176,3 @@ def busiest_hours(months=None, top=1):
                 return ref.fetchall()
             finally:
                 ref.close()
-
-
-# months = None -> za cele obdobie
-def operator_card(operator_id, months=None):
-    with db.get_connection() as conn:
-        with conn.cursor() as cur:
-            ref = cur.callfunc(
-                "package_reports.operator_card",
-                oracledb.DB_TYPE_CURSOR,
-                [operator_id, months],
-            )
-            try:
-                return ref.fetchall()
-            finally:
-                ref.close()

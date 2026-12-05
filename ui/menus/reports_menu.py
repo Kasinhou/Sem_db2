@@ -99,12 +99,6 @@ class Reports_menu:
             command=self.show_busiest_hours
         ).pack(side="left", padx=(0, 10))
 
-        ttk.Button(
-            buttons2,
-            text="Operator Card",
-            command=self.show_operator_card
-        ).pack(side="left", padx=(0, 10))
-
         self.tree = setup_table(
             self.root,
             ["Rank", "Person ID", "Username", "Handled Calls"]
@@ -367,40 +361,6 @@ class Reports_menu:
 
         self._show_rows(
             ["Day", "Hour Rank", "Hour", "Call Count", "Share of Day (%)"],
-            rows
-        )
-
-    def show_operator_card(self):
-        params = open_form(
-            self.root,
-            "Operator Card",
-            [
-                ("operator_id", "Operator ID", int),
-                ("months", "Last months (empty = all)", int),
-            ],
-            {}
-        )
-        if params is None:
-            return
-
-        try:
-            rows = reports.operator_card(*params)
-        except Exception as exc:
-            messagebox.showerror("Database error", str(exc), parent=self.root)
-            return
-
-        self._show_rows(
-            [
-                "Username",
-                "Name",
-                "System Group",
-                "Calls",
-                "Completed",
-                "Missed",
-                "Average Duration (s)",
-                "Last Call",
-                "Cases Created"
-            ],
             rows
         )
 
