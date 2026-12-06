@@ -1,6 +1,6 @@
 from tkinter import ttk
 
-from ui.reusable_ui_elements import setup_table, update_table_columns
+from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_count
 
 
 # CASE_FILE - pripad/kauza a zaznamy k nemu priradene
@@ -97,8 +97,11 @@ class Case_file_menu:
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
 
-        for row in self.modules[self.current_view].load():
+        module = self.modules[self.current_view]
+        rows = module.load()
+        for row in rows:
             self.tree.insert("", "end", iid=row[0], values=row)
+        show_row_count(self.tree, len(rows), module.total)
 
         # vybrany pripad ostava, aby fungovali Add/Get pre podriadene tabulky
         self.modules[self.current_view].selected = None
