@@ -16,7 +16,8 @@ def format_weather(weather):
     except ValueError:
         return weather
 
-    return f"{data.get('temp_c')}°C, condition: {data.get('condition')}"
+    formatted = f"{data.get('temp_c')}°C, condition: {data.get('condition')}, wind: {data['wind_kmh']}km/h"
+    return formatted
 
 
 # "49.2231, 18.7394" -> (49.2231, 18.7394), prazdne -> None
@@ -53,7 +54,8 @@ class Case_file_module(Module):
             ("status", "Status (OPEN / ACTIVE / CLOSED / CANCELLED)", str),
             ("opened_at", "Opened at", datetime),
             ("closed_at", "Closed at (required for CLOSED / CANCELLED)", "optional_datetime"),
-            ("incident_location", "GPS (latitude, longitude), optional, e.g. 49.2231, 18.7394", str)
+            ("incident_location", "GPS (latitude, longitude), optional, e.g. 49.2231, 18.7394", str),
+            ("weather_snapshot", "Weather snapshot JSON (optional)", str),
         ]
 
         # cez Data Manager created_by je ID vybraneho operatora
@@ -71,9 +73,9 @@ class Case_file_module(Module):
             return
 
         if created_by:
-            status, opened_at, closed_at, location = record
+            status, opened_at, closed_at, location, weather_snapshot = record
         else:
-            created_by, status, opened_at, closed_at, location = record
+            created_by, status, opened_at, closed_at, location, weather_snapshot = record
 
         try:
             incident_location = parse_position(location)
@@ -82,7 +84,12 @@ class Case_file_module(Module):
             return
 
         try:
-            weather_downloaded = case_files.add_case_file(created_by, status, opened_at, closed_at, incident_location)
+            weather_downloaded = case_files.add_case_file(
+                created_by, status, opened_at, closed_at, incident_location, weather_snapshot
+            )
+        except ValueError as exc:
+            messagebox.showwarning("Invalid data", str(exc), parent=self.root)
+            return
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
@@ -96,24 +103,32 @@ class Case_file_module(Module):
             return
 
         vals = tree.item(self.selected[0], "values")
+        case_id = int(self.selected[0])
+
+        try:
+            weather_snapshot = case_files.get_weather(case_id)
+        except Exception as exc:
+            messagebox.showerror("Database error", str(exc), parent=self.root)
+            return
 
         # when changing the position or opened_at, the weather will be updated automatically
         case_file = open_form(self.root, "Edit Case file", [
             ("status", "Status (OPEN / ACTIVE / CLOSED / CANCELLED)", str),
             ("opened_at", "Opened at", datetime),
             ("closed_at", "Closed at (required for CLOSED / CANCELLED)", "optional_datetime"),
-            ("incident_location", "GPS (latitude, longitude), optional", str)
+            ("incident_location", "GPS (latitude, longitude), optional", str),
+            ("weather_snapshot", "Weather snapshot JSON (optional)", str),
         ], {
             "status": vals[2],
             "opened_at": vals[3],
             "closed_at": vals[4] or None,
-            "incident_location": vals[5]
+            "incident_location": vals[5],
+            "weather_snapshot": weather_snapshot,
         })
         if case_file is None:
             return
 
-        case_id = int(self.selected[0])
-        status, opened_at, closed_at, location = case_file
+        status, opened_at, closed_at, location, new_weather_snapshot = case_file
         try:
             incident_location = parse_position(location)
         except ValueError as exc:
@@ -121,8 +136,19 @@ class Case_file_module(Module):
             return
 
         try:
-            weather_updated = case_files.update_case_file(case_id, status, opened_at, closed_at, incident_location)
+            weather_updated = case_files.update_case_file(
+                case_id,
+                status,
+                opened_at,
+                closed_at,
+                incident_location,
+                new_weather_snapshot,
+                new_weather_snapshot != weather_snapshot,
+            )
             weather = format_weather(case_files.get_weather(case_id))
+        except ValueError as exc:
+            messagebox.showwarning("Invalid data", str(exc), parent=self.root)
+            return
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
