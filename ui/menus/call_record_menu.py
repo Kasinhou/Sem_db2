@@ -37,12 +37,6 @@ class Call_record_menu:
             )
         ).pack(side="left", padx=(0, 10))
 
-        ttk.Button(
-            top_buttons,
-            text="Refresh",
-            command=self.load_data
-        ).pack(side="left")
-
         self.action_buttons = []
         # Table
         self.tree = setup_table(self.root, self.call_record_module.des)
@@ -81,7 +75,7 @@ class Call_record_menu:
         rows = self.call_record_module.load()
         for row in rows:
             self.tree.insert("", "end", iid=row[0], values=row)
-        show_row_count(self.tree, len(rows), self.call_record_module.total)
+        show_row_count(self.tree, len(rows), self.call_record_module.total, self.call_record_module, self.load_data)
 
         self.call_record_module.selected = None
         for button in self.action_buttons:

@@ -130,7 +130,7 @@ class People_menu:
         rows = module.load()
         for row in rows:
             self.tree.insert("", "end", iid=row[0], values=row)
-        show_row_count(self.tree, len(rows), module.total)
+        show_row_count(self.tree, len(rows), module.total, module, self.load_data)
 
         for module in self.modules:
             module.selected = None

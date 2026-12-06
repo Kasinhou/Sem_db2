@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 import src.contacts as contacts
-from ui.modules.module import Module, ROW_LIMIT
+from ui.modules.module import Module
 from ui.reusable_ui_elements import open_form
 
 
@@ -209,4 +209,4 @@ class Contact_module(Module):
 
     def load(self):
         self.total = contacts.count_contacts()
-        return contacts.list_contacts(ROW_LIMIT)
+        return contacts.list_contacts(self.row_limit())

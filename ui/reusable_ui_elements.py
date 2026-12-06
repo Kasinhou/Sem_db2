@@ -7,6 +7,8 @@ from tkcalendar import DateEntry
 from tkinter import filedialog
 from pathlib import Path
 
+from ui.modules.module import ROW_LIMIT
+
 def show_table(root, description, data) :
     
     tree = setup_table(root, description)
@@ -49,20 +51,56 @@ def setup_table(root, description):
     table_frame.rowconfigure(0, weight=1)
     table_frame.columnconfigure(0, weight=1)
 
-    # popisok pod tabulkou, prepisuje ho show_row_count
-    tree.status_label = ttk.Label(root, text="Ready")
-    tree.status_label.pack(anchor="w", padx=10, pady=5)
+    # popisok a tlacidlo Show all pod tabulkou, prepisuje ich show_row_count
+    status_frame = ttk.Frame(root)
+    status_frame.pack(fill="x", padx=10, pady=5)
+    tree.status_label = ttk.Label(status_frame, text="Ready")
+    tree.status_label.pack(side="left")
+    tree.show_all_button = ttk.Button(status_frame)
 
     update_table_columns(tree, description)
 
     return tree
 
-def show_row_count(tree, shown, total=None):
+# module + reload: ak ma tabulka viac ako ROW_LIMIT riadkov, ukaze tlacidlo na nacitanie vsetkych (a spat)
+def show_row_count(tree, shown, total=None, module=None, reload=None):
     if total is None or total == shown:
         text = f"{shown} rows"
     else:
         text = f"Showing {shown} of {total} rows"
     tree.status_label.config(text=text)
+
+    button = tree.show_all_button
+    if module is None or reload is None or total is None or total <= ROW_LIMIT:
+        button.pack_forget()
+        return
+
+    if module.show_all:
+        button.config(text=f"Show first {ROW_LIMIT} rows",
+                      command=lambda: set_show_all(tree, module, reload, False))
+    else:
+        button.config(text=f"Show all {total} rows",
+                      command=lambda: set_show_all(tree, module, reload, True))
+    button.pack(side="left", padx=10)
+
+
+# nad tolko riadkov sa pred nacitanim vsetkych opyta (vlozenie do tabulky trva par sekund)
+CONFIRM_ROWS = 10000
+
+def set_show_all(tree, module, reload, show_all):
+    if show_all and module.total > CONFIRM_ROWS and not messagebox.askyesno(
+            "Show all rows",
+            f"Loading all {module.total} rows can take a few seconds. Continue?",
+            parent=tree):
+        return
+
+    module.show_all = show_all
+    tree.config(cursor="watch")
+    tree.update_idletasks()
+    try:
+        reload()
+    finally:
+        tree.config(cursor="")
 
 
 

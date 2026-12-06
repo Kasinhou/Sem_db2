@@ -12,6 +12,12 @@ class Module(ABC):
         self.des = []
         # celkovy pocet zaznamov pri poslednom load(), None = nacitane vsetky
         self.total = None
+        # True = nacitat vsetky riadky, nie len ROW_LIMIT (tlacidlo pod tabulkou)
+        self.show_all = False
+
+    # limit pre list_* funkcie, volat az po nastaveni self.total
+    def row_limit(self):
+        return self.total if self.show_all else ROW_LIMIT
 
     @abstractmethod
     def add(self):

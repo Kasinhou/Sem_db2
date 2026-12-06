@@ -2,7 +2,7 @@ from ui.reusable_ui_elements import open_form
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from ui.modules.module import Module, ROW_LIMIT
+from ui.modules.module import Module
 import src.persons as persons
 
 class Person_modul(Module):
@@ -70,7 +70,7 @@ class Person_modul(Module):
 
     def load(self):
         self.total = persons.count_persons()
-        return persons.list_persons(ROW_LIMIT)
+        return persons.list_persons(self.row_limit())
 
     def show_age(self):
         if not self.selected:
