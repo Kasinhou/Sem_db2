@@ -164,6 +164,9 @@ class Case_file_menu:
 
     def edit_data(self):
         self.modules[self.current_view].edit(self.tree)
+        # Case file si riadok obnovi sam, podriadene tabulky treba nacitat znova
+        if self.current_view != 0:
+            self.load_data()
 
     def delete_data(self):
         self.modules[self.current_view].delete()
