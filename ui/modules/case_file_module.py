@@ -153,6 +153,13 @@ class Case_file_module(Module):
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
+        # zmena je uz ulozena, chyba pri citani pocasia ju nesmie zamaskovat
+        try:
+            weather = format_weather(case_files.get_weather(case_id))
+        except Exception:
+            # stare pocasie plati, len ak sa nemenilo
+            weather = vals[6] if weather_updated is None else ""
+
         #obnovenie jedného riadku v tabuľke po úspešnom Edite
         # bez opätovného načítania celej tabuľky z DB
         tree.item(self.selected[0], values=(
@@ -164,8 +171,8 @@ class Case_file_module(Module):
 
         # update pocasia zlyhal
         if weather_updated is False:
-            messagebox.showwarning("Weather", f"Case {case_id} updated, but the weather API is unavailable",
-                                   parent=self.root)
+            messagebox.showwarning("Weather", f"Case {case_id} updated, but the weather API is unavailable "
+                                   "(weather snapshot was cleared)", parent=self.root)
 
     def delete(self):
         if not self.selected:

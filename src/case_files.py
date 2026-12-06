@@ -47,19 +47,20 @@ def fetch_weather(lat, lon, at):
         response = requests.get(url, params=params, timeout=10)
         response.raise_for_status()
         hourly = response.json()["hourly"]
-    except (requests.exceptions.RequestException, ValueError, KeyError) as e:
+        #vyber hodiny lebo API vracia pre cely den
+        temperature = hourly["temperature_2m"][at.hour]
+        code = hourly["weather_code"][at.hour]
+        wind = hourly["wind_speed_10m"][at.hour]
+    except (requests.exceptions.RequestException, ValueError, KeyError, IndexError, TypeError) as e:
         print(f"Chyba pri volani Weather REST API: {e}")
         return None
 
-    #vyber hodiny lebo API vracia pre cely den
-    temperature = hourly["temperature_2m"][at.hour]
-    code = hourly["weather_code"][at.hour]
     if temperature is None or code is None:
         return None
     return json.dumps({
         "temp_c": temperature,
         "condition": weather_condition(code),
-        "wind_kmh": hourly["wind_speed_10m"][at.hour],
+        "wind_kmh": wind,
     })
 
 
@@ -194,8 +195,8 @@ def update_case_file(
                 else:
                     weather_json = fetch_weather(*incident_location, opened_at)
                     result = weather_json is not None
-                    if result:
-                        set_weather(cur, case_id, weather_json)
+                    # pri chybe API sa stare pocasie vymaze, patrilo k inemu miestu / casu
+                    set_weather(cur, case_id, weather_json)
 
             conn.commit()
             #UI ZISTUJE ci API zlyhalo
