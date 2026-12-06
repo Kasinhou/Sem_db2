@@ -34,6 +34,13 @@ ALTER TABLE call_record ADD CONSTRAINT chk_call_source
 ALTER TABLE case_file ADD CONSTRAINT chk_case_dates
     CHECK (closed_at IS NULL OR closed_at >= opened_at);
 
+-- otvoreny pripad nema closed_at, uzavrety alebo zruseny ho musi mat
+ALTER TABLE case_file ADD CONSTRAINT chk_case_closed
+    CHECK (
+        (status IN ('OPEN','ACTIVE') AND closed_at IS NULL) OR
+        (status IN ('CLOSED','CANCELLED') AND closed_at IS NOT NULL)
+        );
+
 ALTER TABLE fault_report ADD CONSTRAINT chk_fault_dates
     CHECK (resolved_at IS NULL OR resolved_at >= reported_at);
 
