@@ -100,7 +100,9 @@ class Case_file_menu:
         module = self.modules[self.current_view]
         rows = module.load()
         for row in rows:
-            self.tree.insert("", "end", iid=row[0], values=row)
+            # case_unit_assignment ma zlozeny kluc (case_id, unit_id), samotne case_id sa opakuje
+            item_id = f"{row[0]}:{row[1]}" if self.current_view == 1 else row[0]
+            self.tree.insert("", "end", iid=item_id, values=row)
         show_row_count(self.tree, len(rows), module.total)
 
         # vybrany pripad ostava, aby fungovali Add/Get pre podriadene tabulky
@@ -150,6 +152,9 @@ class Case_file_menu:
             if self.current_view == 0:
                 values = self.tree.item(selected[0], "values")
                 self.case_file_module.selected = (values[0], values[1])
+            elif self.current_view == 1:
+                values = self.tree.item(selected[0], "values")
+                self.case_unit_module.selected = (values[0], values[1])
             else:
                 self.modules[self.current_view].selected = int(selected[0])
         else:
