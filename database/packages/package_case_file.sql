@@ -53,7 +53,8 @@ create or replace package body package_case_file as
                    c.incident_location, c.weather_snapshot
             from case_file c
             where p_created_by is null or c.created_by = p_created_by
-            order by c.opened_at desc, c.case_id desc
+            -- najnovsie pridane hore, aby bol novy pripad vidno aj pri limite (aj so starsim opened_at)
+            order by c.case_id desc
             fetch first p_limit rows only;
         return v_cur;
     end list_case_files;

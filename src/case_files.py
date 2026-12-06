@@ -89,21 +89,6 @@ def set_weather(cur, case_id, weather_json):
     cur.callproc("package_case_file.set_weather", [case_id, weather_var])
 
 
-def validate_weather_snapshot(weather_json):
-    if not weather_json or not weather_json.strip():
-        return None
-
-    try:
-        snapshot = json.loads(weather_json)
-    except ValueError as exc:
-        raise ValueError("Weather snapshot must be valid JSON") from exc
-
-    if not isinstance(snapshot, dict):
-        raise ValueError("Weather snapshot must be a JSON object")
-
-    return weather_json
-
-
 # created_by = None vrati vsetky pripady
 # riadok: case_id, created_by, status, opened_at, closed_at, incident_location (latitude, longitude), weather_snapshot
 def list_case_files(created_by=None, limit=100):
@@ -139,9 +124,9 @@ def count_case_files(created_by=None):
 # Vytvori pripad s volitelnou polohou incident_location = (latitude, longitude)
 # k pripadu stiahne pocasie podla GPS a opened_at
 # vrati None ak pripad nema polohu, True ak sa pocasie stiahlo, False ak API zlyhalo
-def add_case_file(created_by, status, opened_at, closed_at=None, incident_location=None, weather_snapshot=None):
-    weather_json = validate_weather_snapshot(weather_snapshot)
-    if weather_json is None and incident_location is not None:
+def add_case_file(created_by, status, opened_at, closed_at=None, incident_location=None):
+    weather_json = None
+    if incident_location is not None:
         weather_json = fetch_weather(*incident_location, opened_at)
 
     with db.get_connection() as conn:
@@ -154,27 +139,14 @@ def add_case_file(created_by, status, opened_at, closed_at=None, incident_locati
             )
             conn.commit()
 
-    if weather_snapshot is not None and weather_json is not None:
-        return True
     if incident_location is None:
         return None
     return weather_json is not None
 
 
 # Ak sa zmenila poloha alebo opened_at, stiahne pocasie pre nove miesto a cas
-# vrati None ak pocasie netreba menit, True ak sa zmenilo, False ak API zlyhalo (ostane stare)
-def update_case_file(
-    case_id,
-    status,
-    opened_at,
-    closed_at,
-    incident_location,
-    weather_snapshot=None,
-    weather_snapshot_changed=False,
-):
-    if weather_snapshot_changed:
-        weather_snapshot = validate_weather_snapshot(weather_snapshot)
-
+# vrati None ak pocasie netreba menit, True ak sa zmenilo, False ak API zlyhalo (pocasie sa vymaze)
+def update_case_file(case_id, status, opened_at, closed_at, incident_location):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             weather_changed = cur.callfunc(
@@ -184,10 +156,7 @@ def update_case_file(
             )
 
             result = None
-            if weather_snapshot_changed:
-                set_weather(cur, case_id, weather_snapshot)
-                result = True
-            elif weather_changed:
+            if weather_changed:
                 if incident_location is None:
                     # bez polohy nie je pocasie zname
                     set_weather(cur, case_id, None)

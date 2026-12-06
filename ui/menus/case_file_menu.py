@@ -1,6 +1,6 @@
 from tkinter import ttk
 
-from ui.reusable_ui_elements import setup_table, update_table_columns
+from ui.reusable_ui_elements import setup_table, update_table_columns, show_row_count
 
 
 # CASE_FILE - pripad/kauza a zaznamy k nemu priradene
@@ -97,8 +97,13 @@ class Case_file_menu:
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
 
-        for row in self.modules[self.current_view].load():
-            self.tree.insert("", "end", iid=row[0], values=row)
+        module = self.modules[self.current_view]
+        rows = module.load()
+        for row in rows:
+            # case_unit_assignment ma zlozeny kluc (case_id, unit_id), samotne case_id sa opakuje
+            item_id = f"{row[0]}:{row[1]}" if self.current_view == 1 else row[0]
+            self.tree.insert("", "end", iid=item_id, values=row)
+        show_row_count(self.tree, len(rows), module.total)
 
         # vybrany pripad ostava, aby fungovali Add/Get pre podriadene tabulky
         self.modules[self.current_view].selected = None
@@ -147,6 +152,9 @@ class Case_file_menu:
             if self.current_view == 0:
                 values = self.tree.item(selected[0], "values")
                 self.case_file_module.selected = (values[0], values[1])
+            elif self.current_view == 1:
+                values = self.tree.item(selected[0], "values")
+                self.case_unit_module.selected = (values[0], values[1])
             else:
                 self.modules[self.current_view].selected = int(selected[0])
         else:
@@ -156,6 +164,9 @@ class Case_file_menu:
 
     def edit_data(self):
         self.modules[self.current_view].edit(self.tree)
+        # Case file si riadok obnovi sam, podriadene tabulky treba nacitat znova
+        if self.current_view != 0:
+            self.load_data()
 
     def delete_data(self):
         self.modules[self.current_view].delete()
