@@ -168,7 +168,7 @@ create or replace package body package_reports as
         v_cur sys_refcursor;
     begin
         open v_cur for
-            select rn,
+            select dr,
                    case_id,
                    created_by,
                    status,
@@ -187,14 +187,14 @@ create or replace package body package_reports as
                     status,
                     opened_at,
                     closed_at,
-                    row_number() over (
-                        order by (closed_at - opened_at) desc, case_id
-                    ) as rn
+                    dense_rank() over (
+                        order by (closed_at - opened_at) desc
+                    ) as dr
                 from case_file
                 where closed_at is not null
             )
-            where rn <= p_top
-            order by rn;
+            where dr <= p_top
+            order by dr, case_id;
         return v_cur;
     end longest_closed_cases;
 

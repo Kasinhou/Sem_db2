@@ -263,7 +263,7 @@ class Reports_menu:
 
         self._show_rows(
             [
-                "Rank",
+                "Dense Rank",
                 "Case ID",
                 "Created By",
                 "Status",
