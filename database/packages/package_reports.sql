@@ -20,8 +20,7 @@ end package_reports;
 /
 
 create or replace package body package_reports as
-    -- p_months = poslednych n mesiacov, null = vsetky hovory
-    -- left join + podmienky v on -> aj operatori bez vybavenych hovorov (0)
+    -- poradie operatorov podla poctu dokoncenych hovorov
     function rank_operators_by_calls(p_rank_limit number default 10, p_months number default null)
         return sys_refcursor is
         v_cur sys_refcursor;
@@ -48,8 +47,7 @@ create or replace package body package_reports as
         return v_cur;
     end rank_operators_by_calls;
 
-    -- poruchy a priemerna doba opravy pre kazdy typ jednotky
-    -- p_system_group_id = len jednotky danej skupiny, null = vsetky
+    -- pocet poruch a priemerna doba opravy pre kazdy typ jednotky
     function unit_fault_summary(
         p_system_group_id number default null
     ) return sys_refcursor is
@@ -82,8 +80,7 @@ create or replace package body package_reports as
         return v_cur;
     end unit_fault_summary;
 
-    -- hovor patri do regionu skupiny operatora, ktory ho prijal
-    -- p_year = len dany rok, null = vsetky roky
+    -- podiel hovorov jednotlivych regionov v kazdom roku
     function yearly_regional_call_load(p_year number default null) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -112,7 +109,7 @@ create or replace package body package_reports as
         return v_cur;
     end yearly_regional_call_load;
 
-    -- p_unit_type = kod typu jednotky (AMB, FIRE, ...), null = vsetky typy
+    -- najcastejsie vybavenie jednotiek podla typu jednotky
     function most_used_equipment(p_unit_type varchar2 default null) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -129,8 +126,7 @@ create or replace package body package_reports as
         return v_cur;
     end most_used_equipment;
 
-    -- pocasie je JSON v CLOB stlpci weather_snapshot, hodnoty sa citaju cez json_value
-    -- pre kazdy stav pocasia: pocet pripadov, priemerna teplota a vietor
+    -- pocet pripadov, priemerna teplota a vietor pre kazdy stav pocasia
     function weather_summary return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -146,7 +142,7 @@ create or replace package body package_reports as
         return v_cur;
     end weather_summary;
 
-    -- priemerna dlzka nezmeskanych hovorov za poslednych p_months mesiacov
+    -- priemerna dlzka hovorov kazdeho operatora
     function operator_average_call_duration(p_months number default 12) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -163,7 +159,7 @@ create or replace package body package_reports as
         return v_cur;
     end operator_average_call_duration;
 
-    -- row_number -> presne p_top pripadov (trvania su zaokruhlene na minuty, vela zhod)
+    -- uzavrete pripady, ktore trvali najdlhsie
     function longest_closed_cases(p_top number default 10) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -198,7 +194,7 @@ create or replace package body package_reports as
         return v_cur;
     end longest_closed_cases;
 
-    -- p_months = poslednych n mesiacov, null = vsetky hovory
+    -- pocet a percento hovorov podla stavu
     function call_status_distribution(p_months number default null) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -218,8 +214,7 @@ create or replace package body package_reports as
         return v_cur;
     end call_status_distribution;
 
-    -- p_top najblizsich dostupnych jednotiek k pripadu, vzdialenost cez metodu t_gps_position.distance_km
-    -- p_unit_type = kod typu jednotky (AMB, FIRE, ...), null = vsetky typy
+    -- najblizsie volne jednotky k miestu pripadu
     function nearest_units(p_case_id number, p_top number default 3,
                            p_unit_type varchar2 default null) return sys_refcursor is
         v_location t_gps_position;
@@ -247,8 +242,7 @@ create or replace package body package_reports as
             );
     end nearest_units;
 
-    -- pocet hovorov po mesiacoch za poslednych p_months mesiacov
-    -- moving_avg_3 = klzavy priemer cez aktualny a 2 predchadzajuce mesiace (window clause)
+    -- pocet hovorov v kazdom mesiaci a ich klzavy priemer
     function calls_per_month(p_months number default 12) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -268,8 +262,7 @@ create or replace package body package_reports as
         return v_cur;
     end calls_per_month;
 
-    -- najvytazenejsia hodina pre kazdy den v tyzdni (pri zhode viac riadkov)
-    -- day_no: 0 = pondelok .. 6 = nedela (nezavisle od nls nastaveni)
+    -- hodina s najviac hovormi v kazdom dni tyzdna
     function busiest_hours(p_months number default null) return sys_refcursor is
         v_cur sys_refcursor;
     begin
@@ -295,7 +288,7 @@ create or replace package body package_reports as
         return v_cur;
     end busiest_hours;
 
-    -- prehlad jedneho pripadu, riadok pripadu sa nacita do recordu (%rowtype)
+    -- prehlad jedneho pripadu s poctom hovorov, jednotiek a poznamok
     function case_summary(p_case_id number) return sys_refcursor is
         v_case case_file%rowtype;
         v_cur sys_refcursor;
@@ -320,7 +313,7 @@ create or replace package body package_reports as
             );
     end case_summary;
 
-    -- pocet a velkost suborov ulozenych v BLOB stlpcoch (fotky jednotiek a prilohy)
+    -- pocet a velkost ulozenych suborov (fotky jednotiek a prilohy)
     function file_statistics return sys_refcursor is
         v_cur sys_refcursor;
     begin

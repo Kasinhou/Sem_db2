@@ -171,7 +171,7 @@ class Report_menu:
         for row in rows:
             item_id = f"{row[0]}:{row[1]}" if self.current_view == 4 else row[0]
             self.tree.insert("", "end", iid=item_id, values=row)
-        show_row_count(self.tree, len(rows), module.total)
+        show_row_count(self.tree, len(rows), module.total, module, self.load_data)
         
         for module in self.modules:
             if self.current_view in (1, 2, 3) and module is self.operator_module:

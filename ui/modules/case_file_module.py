@@ -3,7 +3,7 @@ from datetime import datetime
 from tkinter import messagebox
 
 import src.case_files as case_files
-from ui.modules.module import Module, ROW_LIMIT
+from ui.modules.module import Module
 from ui.reusable_ui_elements import open_form
 
 
@@ -191,8 +191,8 @@ class Case_file_module(Module):
         self.total = None
         try:
             created_by = self.operator_module.selected or None
-            rows = case_files.list_case_files(created_by, ROW_LIMIT)
             self.total = case_files.count_case_files(created_by)
+            rows = case_files.list_case_files(created_by, self.row_limit())
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return []

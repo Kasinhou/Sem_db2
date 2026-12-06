@@ -2,7 +2,7 @@ from datetime import datetime
 from tkinter import messagebox
 
 import src.fault_reports as fault_reports
-from ui.modules.module import Module, ROW_LIMIT
+from ui.modules.module import Module
 from ui.reusable_ui_elements import open_form
 
 
@@ -84,8 +84,8 @@ class Fault_report_module(Module):
         self.total = None
         try:
             reported_by = self.operator_module.selected or None
-            rows = fault_reports.list_fault_reports(reported_by, ROW_LIMIT)
             self.total = fault_reports.count_fault_reports(reported_by)
+            rows = fault_reports.list_fault_reports(reported_by, self.row_limit())
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return []

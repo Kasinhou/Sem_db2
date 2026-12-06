@@ -43,15 +43,16 @@ class Case_file_menu:
             )
         ).pack(side="left", padx=(0, 10))
 
-        ttk.Button(
-            top_buttons,
-            text="Get Case files",
-            command=self.show_cases
-        ).pack(side="left")
-
         # zobrazuje, ku ktoremu pripadu patria podriadene tabulky
         self.case_label = ttk.Label(top_buttons, text="")
         self.case_label.pack(side="left", padx=20)
+
+        # navrat z podriadenej tabulky na pripady, viditelne len mimo Case files
+        self.back_button = ttk.Button(
+            top_buttons,
+            text="Back to Case files",
+            command=self.show_cases
+        )
 
         self.action_buttons = []
         # Table
@@ -103,7 +104,7 @@ class Case_file_menu:
             # case_unit_assignment ma zlozeny kluc (case_id, unit_id), samotne case_id sa opakuje
             item_id = f"{row[0]}:{row[1]}" if self.current_view == 1 else row[0]
             self.tree.insert("", "end", iid=item_id, values=row)
-        show_row_count(self.tree, len(rows), module.total)
+        show_row_count(self.tree, len(rows), module.total, module, self.load_data)
 
         # vybrany pripad ostava, aby fungovali Add/Get pre podriadene tabulky
         self.modules[self.current_view].selected = None
@@ -130,6 +131,11 @@ class Case_file_menu:
             self.case_label.config(text="")
         else:
             self.case_label.config(text=f"Case {self.case_file_module.selected[0]}")
+
+        if self.current_view == 0:
+            self.back_button.pack_forget()
+        else:
+            self.back_button.pack(side="left", before=self.case_label)
 
         # Edit (0), Delete (1) for the selected row in any view
         # Weather (2) only in Case files view, Add/Get (3 - 8) need a selected case
