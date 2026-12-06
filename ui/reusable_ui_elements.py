@@ -202,6 +202,9 @@ def open_form(root, title, fields, initial=None):
                     time_value = time_entry.get().strip()
 
                     if not time_value:
+                        # datetime je povinny (stlpce su not null), prazdny moze byt len optional_datetime
+                        if data_type is datetime:
+                            raise ValueError(f"{name} is required")
                         data[name] = None
                         continue
 

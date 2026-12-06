@@ -7,6 +7,7 @@ from ui.menus.system_group_menu import System_group_menu
 from ui.menus.report_menu import Report_menu
 from ui.menus.reports_menu import Reports_menu
 from ui.menus.call_record_menu import Call_record_menu
+from ui.menus.case_file_menu import Case_file_menu
 
 from ui.modules.attachment_module import Attachment_module
 from ui.modules.call_record_module import Call_record_module
@@ -65,6 +66,10 @@ class Application:
         self.menu.add_command(
             label="Call Records",
             command=self.show_call_record_menu
+        )
+        self.menu.add_command(
+            label="Case Files",
+            command=self.show_case_file_menu
         )
 
         self.menu.add_separator()
@@ -133,6 +138,14 @@ class Application:
         self.current_menu.pack(fill="both", expand=True)
 
         Call_record_menu(self.current_menu, self.call_record_module, self.operator_module)
+
+    def show_case_file_menu(self):
+        self.clear_menu()
+
+        self.current_menu = ttk.Frame(self.content_frame)
+        self.current_menu.pack(fill="both", expand=True)
+
+        Case_file_menu(self.current_menu, self.case_file_module, self.operator_module, self.case_unit_ass_module, self.attachment_module, self.case_note_module)
 
 if __name__ == "__main__":
     root = tk.Tk()
