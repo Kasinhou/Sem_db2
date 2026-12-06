@@ -63,14 +63,12 @@ def most_used_equipment(unit_type=None):
                 ref.close()
 
 
-# weather_type = CONDITION / TEMPERATURE / WIND, step = sirka intervalu
-def weather_distribution(weather_type, step=10):
+def weather_summary():
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
-                "package_reports.weather_distribution",
+                "package_reports.weather_summary",
                 oracledb.DB_TYPE_CURSOR,
-                [weather_type, step],
             )
             try:
                 return ref.fetchall()
@@ -78,7 +76,7 @@ def weather_distribution(weather_type, step=10):
                 ref.close()
 
 
-def operator_average_call_duration(months=1):
+def operator_average_call_duration(months=12):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
@@ -106,21 +104,6 @@ def longest_closed_cases(top=10):
                 ref.close()
 
 
-# year = None -> vsetky roky
-def top_units_per_year(top=5, year=None):
-    with db.get_connection() as conn:
-        with conn.cursor() as cur:
-            ref = cur.callfunc(
-                "package_reports.top_units_per_year",
-                oracledb.DB_TYPE_CURSOR,
-                [top, year],
-            )
-            try:
-                return ref.fetchall()
-            finally:
-                ref.close()
-
-
 # months = None -> vsetky hovory
 def call_status_distribution(months=None):
     with db.get_connection() as conn:
@@ -137,13 +120,13 @@ def call_status_distribution(months=None):
 
 
 # unit_type = None -> vsetky typy jednotiek
-def nearest_units(cases=10, top=3, unit_type=None):
+def nearest_units(case_id, top=3, unit_type=None):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
                 "package_reports.nearest_units",
                 oracledb.DB_TYPE_CURSOR,
-                [cases, top, unit_type],
+                [case_id, top, unit_type],
             )
             try:
                 return ref.fetchall()
@@ -151,14 +134,13 @@ def nearest_units(cases=10, top=3, unit_type=None):
                 ref.close()
 
 
-# group_by = "MONTH" alebo "DAY"
-def calls_per_period(months=12, group_by="MONTH"):
+def calls_per_month(months=12):
     with db.get_connection() as conn:
         with conn.cursor() as cur:
             ref = cur.callfunc(
-                "package_reports.calls_per_period",
+                "package_reports.calls_per_month",
                 oracledb.DB_TYPE_CURSOR,
-                [months, group_by],
+                [months],
             )
             try:
                 return ref.fetchall()

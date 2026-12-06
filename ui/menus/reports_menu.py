@@ -66,12 +66,6 @@ class Reports_menu:
 
         ttk.Button(
             buttons,
-            text="Top Units per Year",
-            command=self.show_top_units_per_year
-        ).pack(side="left", padx=(0, 10))
-
-        ttk.Button(
-            buttons,
             text="Call Status Distribution",
             command=self.show_call_status_distribution
         ).pack(side="left", padx=(0, 10))
@@ -88,8 +82,8 @@ class Reports_menu:
 
         ttk.Button(
             buttons2,
-            text="Calls per Month / Day",
-            command=self.show_calls_per_period
+            text="Calls per Month",
+            command=self.show_calls_per_month
         ).pack(side="left", padx=(0, 10))
 
         ttk.Button(
@@ -159,10 +153,8 @@ class Reports_menu:
 
         self._show_rows(
             [
-                "Unit ID",
-                "Status",
                 "Unit Type",
-                "System Group",
+                "Units",
                 "Fault Count",
                 "Resolved Faults",
                 "Average Resolution Duration (hours)"
@@ -217,26 +209,14 @@ class Reports_menu:
         )
 
     def show_weather_analysis(self):
-        params = open_form(
-            self.root,
-            "Analyze Weather",
-            [
-                ("weather_type", "Analyze (CONDITION / TEMPERATURE / WIND)", str),
-                ("step", "Range width (°C or km/h)", int),
-            ],
-            {"weather_type": "CONDITION", "step": 10}
-        )
-        if params is None:
-            return
-
         try:
-            rows = reports.weather_distribution(*params)
+            rows = reports.weather_summary()
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
         self._show_rows(
-            ["Weather", "Case Count"],
+            ["Weather", "Case Count", "Average Temperature (°C)", "Average Wind (km/h)"],
             rows
         )
 
@@ -247,7 +227,7 @@ class Reports_menu:
             [
                 ("months", "Last months", int),
             ],
-            {"months": 1}
+            {"months": 12}
         )
         if params is None:
             return
@@ -294,30 +274,6 @@ class Reports_menu:
             rows
         )
 
-    def show_top_units_per_year(self):
-        params = open_form(
-            self.root,
-            "Top Units per Year",
-            [
-                ("top", "Units per year", int),
-                ("year", "Year (empty = all)", int),
-            ],
-            {"top": 5}
-        )
-        if params is None:
-            return
-
-        try:
-            rows = reports.top_units_per_year(*params)
-        except Exception as exc:
-            messagebox.showerror("Database error", str(exc), parent=self.root)
-            return
-
-        self._show_rows(
-            ["Year", "Rank", "Unit ID", "Unit Type", "Assignments"],
-            rows
-        )
-
     def show_call_status_distribution(self):
         params = open_form(
             self.root,
@@ -346,11 +302,11 @@ class Reports_menu:
             self.root,
             "Nearest Available Units",
             [
-                ("cases", "Newest open cases", int),
-                ("top", "Units per case", int),
+                ("case_id", "Case ID", int),
+                ("top", "Number of units", int),
                 ("unit_type", "Unit type (AMB / FIRE / POLICE / RESCUE / AIR, empty = all)", str),
             ],
-            {"cases": 10, "top": 3}
+            {"top": 3}
         )
         if params is None:
             return
@@ -362,40 +318,30 @@ class Reports_menu:
             return
 
         self._show_rows(
-            [
-                "Case ID",
-                "Opened At",
-                "Incident Position",
-                "Unit Rank",
-                "Unit ID",
-                "Unit Type",
-                "Unit Position",
-                "Distance (km)"
-            ],
+            ["Unit ID", "Unit Type", "Unit Position", "Distance (km)"],
             rows
         )
 
-    def show_calls_per_period(self):
+    def show_calls_per_month(self):
         params = open_form(
             self.root,
-            "Calls per Month / Day",
+            "Calls per Month",
             [
                 ("months", "Last months", int),
-                ("group_by", "Group by (MONTH / DAY)", str),
             ],
-            {"months": 12, "group_by": "MONTH"}
+            {"months": 12}
         )
         if params is None:
             return
 
         try:
-            rows = reports.calls_per_period(*params)
+            rows = reports.calls_per_month(*params)
         except Exception as exc:
             messagebox.showerror("Database error", str(exc), parent=self.root)
             return
 
         self._show_rows(
-            ["Period", "Call Count", "Average Duration (s)", "Moving Average (3)"],
+            ["Month", "Call Count", "Moving Average (3)"],
             rows
         )
 

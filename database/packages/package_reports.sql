@@ -6,15 +6,13 @@ create or replace package package_reports as
     ) return sys_refcursor;
     function yearly_regional_call_load(p_year number default null) return sys_refcursor;
     function most_used_equipment(p_unit_type varchar2 default null) return sys_refcursor;
-    function weather_distribution(p_type varchar2, p_step number default 10) return sys_refcursor;
-    function operator_average_call_duration(p_months number default 1) return sys_refcursor;
+    function weather_summary return sys_refcursor;
+    function operator_average_call_duration(p_months number default 12) return sys_refcursor;
     function longest_closed_cases(p_top number default 10) return sys_refcursor;
-    function top_units_per_year(p_top number default 5, p_year number default null) return sys_refcursor;
     function call_status_distribution(p_months number default null) return sys_refcursor;
-    function nearest_units(p_cases number default 10, p_top number default 3,
+    function nearest_units(p_case_id number, p_top number default 3,
                            p_unit_type varchar2 default null) return sys_refcursor;
-    function calls_per_period(p_months number default 12, p_group_by varchar2 default 'MONTH')
-        return sys_refcursor;
+    function calls_per_month(p_months number default 12) return sys_refcursor;
     function busiest_hours(p_months number default null) return sys_refcursor;
     function case_summary(p_case_id number) return sys_refcursor;
     function file_statistics return sys_refcursor;
@@ -50,16 +48,16 @@ create or replace package body package_reports as
         return v_cur;
     end rank_operators_by_calls;
 
+    -- poruchy a priemerna doba opravy pre kazdy typ jednotky
+    -- p_system_group_id = len jednotky danej skupiny, null = vsetky
     function unit_fault_summary(
         p_system_group_id number default null
     ) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
-            select u.unit_id,
-                   u.status,
-                   ut.name as unit_type,
-                   sg.name as system_group,
+            select ut.name as unit_type,
+                   count(distinct u.unit_id) as unit_count,
                    count(f.fault_id) as fault_count,
                    count(case when f.resolved_at is not null then 1 end) as resolved_faults,
                    round(avg(case
@@ -76,12 +74,11 @@ create or replace package body package_reports as
                    end), 2) as avg_resolution_duration_hours
             from unit u
             join unit_type ut on u.unit_type_id = ut.unit_type_id
-            join system_group sg on u.system_group_id = sg.system_group_id
             left join fault_report f on u.unit_id = f.unit_id
             where p_system_group_id is null
                or u.system_group_id = p_system_group_id
-            group by u.unit_id, u.status, ut.name, sg.name
-            order by avg_resolution_duration_hours desc nulls last, fault_count desc;
+            group by ut.name
+            order by avg_resolution_duration_hours desc nulls last;
         return v_cur;
     end unit_fault_summary;
 
@@ -124,65 +121,33 @@ create or replace package body package_reports as
                 ut.name as unit_type,
                 e.column_value as equipment_item,
                 count(*) as usage_count
-            from unit u
-            join unit_type ut on u.unit_type_id = ut.unit_type_id
-            cross join table(u.equipment) e
-            where p_unit_type is null or ut.code = upper(p_unit_type)
+            from unit u, table(u.equipment) e, unit_type ut
+            where ut.unit_type_id = u.unit_type_id
+              and (p_unit_type is null or ut.code = upper(p_unit_type))
             group by ut.name, e.column_value
             order by ut.name, usage_count desc;
         return v_cur;
     end most_used_equipment;
 
-    -- pocet pripadov podla pocasia (JSON v CLOB stlpci weather_snapshot)
-    -- p_type = CONDITION, TEMPERATURE alebo WIND
-    -- p_step = sirka intervalu pre teplotu (°C) a vietor (km/h)
-    function weather_distribution(p_type varchar2, p_step number default 10) return sys_refcursor is
+    -- pocasie je JSON v CLOB stlpci weather_snapshot, hodnoty sa citaju cez json_value
+    -- pre kazdy stav pocasia: pocet pripadov, priemerna teplota a vietor
+    function weather_summary return sys_refcursor is
         v_cur sys_refcursor;
     begin
-        case upper(p_type)
-            when 'CONDITION' then
-                open v_cur for
-                    select json_value(weather_snapshot, '$.condition') as weather,
-                           count(*) as case_count
-                    from case_file
-                    where weather_snapshot is not null
-                    group by json_value(weather_snapshot, '$.condition')
-                    order by case_count desc;
-            when 'TEMPERATURE' then
-                open v_cur for
-                    select range_from || ' - ' || (range_from + p_step) || ' °C' as weather,
-                           count(*) as case_count
-                    from (
-                        select floor(json_value(weather_snapshot, '$.temp_c' returning number) / p_step) * p_step
-                                   as range_from
-                        from case_file
-                        where weather_snapshot is not null
-                    )
-                    group by range_from
-                    order by range_from;
-            when 'WIND' then
-                open v_cur for
-                    select range_from || ' - ' || (range_from + p_step) || ' km/h' as weather,
-                           count(*) as case_count
-                    from (
-                        select floor(json_value(weather_snapshot, '$.wind_kmh' returning number) / p_step) * p_step
-                                   as range_from
-                        from case_file
-                        where weather_snapshot is not null
-                    )
-                    group by range_from
-                    order by range_from;
-            else
-                package_errors.raise_app_error(
-                        package_errors.c_err_check_violated,
-                        'Type must be CONDITION, TEMPERATURE or WIND'
-                );
-        end case;
+        open v_cur for
+            select json_value(weather_snapshot, '$.condition') as weather,
+                   count(*) as case_count,
+                   round(avg(json_value(weather_snapshot, '$.temp_c' returning number)), 1) as avg_temp_c,
+                   round(avg(json_value(weather_snapshot, '$.wind_kmh' returning number))) as avg_wind_kmh
+            from case_file
+            where weather_snapshot is not null
+            group by json_value(weather_snapshot, '$.condition')
+            order by case_count desc;
         return v_cur;
-    end weather_distribution;
+    end weather_summary;
 
     -- priemerna dlzka nezmeskanych hovorov za poslednych p_months mesiacov
-    function operator_average_call_duration(p_months number default 1) return sys_refcursor is
+    function operator_average_call_duration(p_months number default 12) return sys_refcursor is
         v_cur sys_refcursor;
     begin
         open v_cur for
@@ -233,42 +198,6 @@ create or replace package body package_reports as
         return v_cur;
     end longest_closed_cases;
 
-    -- zasah = vyslanie jednotky k pripadu (case_unit_assignment)
-    -- rank -> pri zhode na hranici moze byt v roku viac ako p_top jednotiek
-    -- p_year = len dany rok, null = vsetky roky
-    function top_units_per_year(p_top number default 5, p_year number default null) return sys_refcursor is
-        v_cur sys_refcursor;
-    begin
-        open v_cur for
-            select assignment_year,
-                   yearly_rank,
-                   unit_id,
-                   unit_type,
-                   assignment_count
-            from (
-                select
-                    extract(year from a.dispatched_at) as assignment_year,
-                    rank() over (
-                        partition by extract(year from a.dispatched_at)
-                        order by count(*) desc
-                    ) as yearly_rank,
-                    u.unit_id,
-                    ut.name as unit_type,
-                    count(*) as assignment_count
-                from case_unit_assignment a
-                join unit u on a.unit_id = u.unit_id
-                join unit_type ut on u.unit_type_id = ut.unit_type_id
-                where p_year is null or extract(year from a.dispatched_at) = p_year
-                group by
-                    extract(year from a.dispatched_at),
-                    u.unit_id,
-                    ut.name
-            )
-            where yearly_rank <= p_top
-            order by assignment_year, yearly_rank, unit_id;
-        return v_cur;
-    end top_units_per_year;
-
     -- p_months = poslednych n mesiacov, null = vsetky hovory
     function call_status_distribution(p_months number default null) return sys_refcursor is
         v_cur sys_refcursor;
@@ -289,74 +218,55 @@ create or replace package body package_reports as
         return v_cur;
     end call_status_distribution;
 
-    function nearest_units(p_cases number default 10, p_top number default 3,
+    -- p_top najblizsich dostupnych jednotiek k pripadu, vzdialenost cez metodu t_gps_position.distance_km
+    -- p_unit_type = kod typu jednotky (AMB, FIRE, ...), null = vsetky typy
+    function nearest_units(p_case_id number, p_top number default 3,
                            p_unit_type varchar2 default null) return sys_refcursor is
+        v_location t_gps_position;
         v_cur sys_refcursor;
     begin
+        select incident_location into v_location from case_file where case_id = p_case_id;
+
         open v_cur for
-            with open_cases as (
-                select case_id, opened_at, incident_location
-                from case_file
-                where status = 'OPEN'
-                order by opened_at desc
-                fetch first p_cases rows only
-            ),
-            distances as (
-                select c.case_id, c.opened_at,
-                       c.incident_location.to_string() as incident_position,
-                       u.unit_id, t.code as unit_type,
-                       u.last_position.to_string() as unit_position,
-                       c.incident_location.distance_km(u.last_position) as distance_km
-                from open_cases c
-                cross join unit u
-                join unit_type t on t.unit_type_id = u.unit_type_id
-                where u.status = 'AVAILABLE'
-                  and (p_unit_type is null or t.code = upper(p_unit_type))
-            )
-            select case_id, opened_at, incident_position, unit_rank,
-                   unit_id, unit_type, unit_position, distance_km
-            from (
-                select d.*,
-                       row_number() over (partition by case_id order by distance_km) as unit_rank
-                from distances d
-            )
-            where unit_rank <= p_top
-            order by opened_at desc, unit_rank;
+            select u.unit_id,
+                   t.code as unit_type,
+                   u.last_position.to_string() as unit_position,
+                   u.last_position.distance_km(v_location) as distance_km
+            from unit u
+            join unit_type t on t.unit_type_id = u.unit_type_id
+            where u.status = 'AVAILABLE'
+              and (p_unit_type is null or t.code = upper(p_unit_type))
+            order by distance_km
+            fetch first p_top rows only;
         return v_cur;
+    exception
+        when no_data_found then
+            package_errors.raise_app_error(
+                    package_errors.c_err_not_found,
+                    'Case ' || p_case_id || ' does not exist'
+            );
     end nearest_units;
 
-    function calls_per_period(p_months number default 12, p_group_by varchar2 default 'MONTH')
-        return sys_refcursor is
+    -- pocet hovorov po mesiacoch za poslednych p_months mesiacov
+    -- moving_avg_3 = klzavy priemer cez aktualny a 2 predchadzajuce mesiace (window clause)
+    function calls_per_month(p_months number default 12) return sys_refcursor is
         v_cur sys_refcursor;
-        v_fmt varchar2(2);
     begin
-        case upper(p_group_by)
-            when 'MONTH' then v_fmt := 'MM';
-            when 'DAY' then v_fmt := 'DD';
-            else
-                package_errors.raise_app_error(
-                        package_errors.c_err_check_violated,
-                        'Group by must be MONTH or DAY'
-                );
-        end case;
-
         open v_cur for
-            select to_char(period, case v_fmt when 'MM' then 'YYYY-MM' else 'YYYY-MM-DD' end) as period,
+            select to_char(month, 'YYYY-MM') as month,
                    call_count,
-                   round(avg_duration_s) as avg_duration_s,
-                   round(avg(call_count) over (order by period
+                   round(avg(call_count) over (order by month
                                                rows between 2 preceding and current row), 1) as moving_avg_3
             from (
-                select trunc(call_datetime, v_fmt) as period,
-                       count(*) as call_count,
-                       avg(duration_seconds) as avg_duration_s
+                select trunc(call_datetime, 'MM') as month,
+                       count(*) as call_count
                 from call_record
                 where call_datetime >= add_months(trunc(sysdate, 'MM'), -p_months)
-                group by trunc(call_datetime, v_fmt)
+                group by trunc(call_datetime, 'MM')
             )
-            order by period;
+            order by month;
         return v_cur;
-    end calls_per_period;
+    end calls_per_month;
 
     -- najvytazenejsia hodina pre kazdy den v tyzdni (pri zhode viac riadkov)
     -- day_no: 0 = pondelok .. 6 = nedela (nezavisle od nls nastaveni)
